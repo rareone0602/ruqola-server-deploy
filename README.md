@@ -1,6 +1,6 @@
 # Ruqola v2
 
-Unified GPU queue (`gpuq` / `gpuqd`) and Ubuntu 24.04 host administration (`ruqola-admin`) monorepo for the Ruqola GPU server (Mjölnir / `wsserver1`, 4× NVIDIA H200 NVL).
+Unified GPU queue (`gpuq` / `gpuqd`) and Ubuntu 26.04 LTS host administration (`ruqola-admin`) monorepo for the Ruqola GPU server (Mjölnir / `wsserver1`, 4× NVIDIA H200 NVL).
 
 Ruqola runs on **Python 3.12+ standard library only** (`dependencies = []` in `pyproject.toml`), with strict static typing, AST-enforced package layering, deterministic host renderers, and zero external runtime dependencies.
 
@@ -24,12 +24,12 @@ bin/
 ├── gpuqd                 # Isolated (python3 -I) daemon launcher -> /opt/ruqola/current/bin/gpuqd
 └── ruqola-admin          # Isolated (python3 -I) root CLI launcher -> /usr/local/sbin/ruqola-admin
 deploy/
-├── apt-packages.txt      # Ubuntu 24.04 OS baseline package list
+├── apt-packages.txt      # Ubuntu 26.04 LTS OS baseline package list
 └── smtp.toml.example     # Template for root-only 0600 /etc/ruqola/smtp.toml
 docs/
 ├── index.html            # Self-contained static GitHub Pages documentation for lab members
 ├── .nojekyll             # Serves docs/ directly on GitHub Pages without Jekyll
-└── day0-rebuild.md       # Clean Ubuntu 24.04 Day-0 rebuild and commissioning runbook
+└── day0-rebuild.md       # Clean Ubuntu 26.04 LTS Day-0 rebuild and commissioning runbook
 tests/                    # Unit, protocol, recovery, boundary, simulator, and docs HTML checks
 ```
 
@@ -38,8 +38,8 @@ tests/                    # Unit, protocol, recovery, boundary, simulator, and d
 - **GPU queue (`gpuq`):** 48-hour max job runtime (`SIGTERM`, then `SIGKILL` 10 s later; 1-hour warning email), continuous decayed fair-share with a 7-day (168 h) half-life, 8-hour FIFO starvation promotion for users holding no cards (behind existing 2+ GPU promises), exclusive card ownership (co-locate own jobs with `-m GB` or `--devices N`), sanitized public command display in `gpuq status` and `/var/lib/gpuq-public/usage-gpuqd.jsonl` (executable + script/module name only, omitting CLI flags and inline secrets), and hardware GPU confinement via systemd `DevicePolicy=closed` in `gpuq.slice`.
 - **Outside GPU use:** Always observed, logged, shown in `gpuq status`, and blocks scheduling on that card; report-only by default (emails human user-slice accounts at most once every 6 h after 60 s of continuous outside use), with optional per-user enrollment or a single `*` wildcard in `/etc/ruqola/enforce-users` (stopped after 60 s: `SIGTERM` + at most 1 email/hour, followed by `SIGKILL` after the 10 s grace on the next 30 s pass).
 - **Scratch retention (`/scratch`):** Nightly at `02:00` (+ 30 min jitter); deletes files with 180 days of no read AND no change (`atime` + `ctime`) with bounded top-100 per-owner warning digests at 166 days (~14 days notice). Uses a single-row `last_warn_ok_ts` grace guard in `state.db` (first run or a >7-day warning gap runs warn-only, including >180-day files, and resumes deletion the next night), skips deletion for any user with missing email or failed warning mail, keeps monthly deletion manifests under `/var/lib/ruqola/scratch/`, and permanently exempts `/scratch/datasets/`.
-- **Home directory quota (`~`) & disk space:** 90 GiB (`90G`) soft / 100 GiB (`100G`) hard on `/`; checked daily at `08:00` (+ 15 min jitter) with throttled reminders (72 h normal, 20 h when grace < 24 h), plus filesystem usage alerts to `admin_email` when `/` or `/scratch` reaches 90% (20 h cooldown) or 95% urgent (6 h cooldown).
-- **Operational admin alerts:** Rate-limited best-effort alerts to `admin_email` (no-op when SMTP is disabled) when `gpuqd` dispatch stays paused >= 5 min (6 h cooldown), `/` or `/scratch` disk reaches >= 90%/95%, or scratch cleanup trips its circuit breaker or hits errors.
+- **Home directory quota (`~`) & disk space:** 90 GiB (`90G`) soft / 100 GiB (`100G`) hard on `/home`; checked daily at `08:00` (+ 15 min jitter) with throttled reminders (72 h normal, 20 h when grace < 24 h), plus filesystem usage alerts to `admin_email` when `/`, `/home`, `/var`, or `/scratch` reaches 90% (20 h cooldown) or 95% urgent (6 h cooldown).
+- **Operational admin alerts:** Rate-limited best-effort alerts to `admin_email` (no-op when SMTP is disabled) when `gpuqd` dispatch stays paused >= 5 min (6 h cooldown), `/`, `/home`, `/var`, or `/scratch` disk reaches >= 90%/95%, or scratch cleanup trips its circuit breaker or hits errors.
 - **Managed login environment:** `/etc/environment` sets `CUDA_HOME=/usr/local/cuda`, `/usr/local/cuda/bin` on `PATH`, `OMP_NUM_THREADS=8`, `CUDA_DEVICE_ORDER=PCI_BUS_ID`, and `PYTHONUNBUFFERED=1`. `/etc/profile.d/ruqola.sh` redirects replaceable per-user caches (`HF_HUB_CACHE`, `HF_DATASETS_CACHE`, `HF_XET_CACHE`, `TORCH_HOME`, `PIP_CACHE_DIR`) into personal `0750` `/scratch/users/$USER/.cache/` while keeping `HF_HOME` (tokens/config) and `uv` cache private in `~`; place shared datasets/weights manually in `/scratch/datasets/`.
 
 ## CLI Entrypoints
@@ -66,7 +66,7 @@ Installed at `/usr/local/sbin/ruqola-admin` (invokes `bin/ruqola-admin`, root-on
 - `ruqola-admin deploy doctor` — verify mounts, quotas, units, environment, permissions, and absence of retired legacy host files.
 - `ruqola-admin mail test` — verify STARTTLS SMTP delivery using `0600 /etc/ruqola/smtp.toml`.
 - `ruqola-admin scratch cleanup [--dry-run]` — execute or dry-run the 180-day scratch retention job.
-- `ruqola-admin quota check [--dry-run]` — execute or dry-run daily home quota notifications and `/` + `/scratch` disk-space alerts (`>= 90%` / `>= 95%`).
+- `ruqola-admin quota check [--dry-run]` — execute or dry-run daily home quota notifications and `/`, `/home`, `/var`, `/scratch` disk-space alerts (`>= 90%` / `>= 95%`).
 - `ruqola-admin user ...` — provision and offboard lab accounts (including `gpuq` drain before deletion).
 - `ruqola-admin gpuq confine --user <name>` — root-only CUDA/NVML confinement probe (4 checks, allocates no VRAM).
 - `ruqola-admin gpuq smoke --user <name> --cards 0,1 --python <py>` — root-only 2-GPU acceptance suite including NCCL all-reduce.
@@ -93,4 +93,4 @@ Override the Python or Pyright binaries if needed via `RUQOLA_PYTHON` and `RUQOL
 ## Documentation & GitHub Pages
 
 - **Lab user site (`docs/index.html` + `docs/.nojekyll`):** Pure static, self-contained HTML5 + inline CSS documentation (zero external CDN links or JS frameworks) ready for GitHub Pages from the `/docs` directory. Verified automatically by `tests/test_docs_html.py`.
-- **Operator runbook (`docs/day0-rebuild.md`):** Step-by-step clean Ubuntu 24.04 rebuild and commissioning checklist.
+- **Operator runbook (`docs/day0-rebuild.md`):** Step-by-step clean Ubuntu 26.04 LTS rebuild and commissioning checklist.

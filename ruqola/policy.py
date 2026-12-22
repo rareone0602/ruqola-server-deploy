@@ -31,6 +31,9 @@ class HostPaths:
     systemd_dir: Path = Path("/etc/systemd/system")
     tmpfiles_conf: Path = Path("/etc/tmpfiles.d/ruqola.conf")
     needrestart_conf: Path = Path("/etc/needrestart/conf.d/ruqola.conf")
+    nvidia_persistenced_dropin: Path = Path(
+        "/etc/systemd/system/nvidia-persistenced.service.d/ruqola.conf"
+    )
     etc_environment: Path = Path("/etc/environment")
     profile_d_ruqola: Path = Path("/etc/profile.d/ruqola.sh")
     scratch_readme: Path = Path("/scratch/README.txt")
@@ -68,7 +71,7 @@ class ScratchPolicy:
 class QuotaPolicy:
     """Home directory disk quota limits and notice throttling."""
 
-    mount_point: str = "/"
+    mount_point: str = "/home"
     soft_limit: str = "90G"
     hard_limit: str = "100G"
     normal_cooldown_hours: int = 72
@@ -80,7 +83,7 @@ class QuotaPolicy:
 class DiskAlertPolicy:
     """Filesystem utilization alert thresholds and admin email cooldowns."""
 
-    mounts: tuple[str, ...] = ("/", "/scratch")
+    mounts: tuple[str, ...] = ("/", "/home", "/var", "/scratch")
     warn_percent: int = 90
     urgent_percent: int = 95
     normal_cooldown_hours: int = 20

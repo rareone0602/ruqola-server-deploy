@@ -15,6 +15,7 @@ from ruqola.policy import MANAGED_SYSTEMD_UNITS, PATHS, RETIRED_HOST_PATTERNS
 from ruqola.render import (
     merge_etc_environment,
     render_needrestart_conf,
+    render_nvidia_persistenced_dropin,
     render_profile_d_ruqola,
     render_scratch_readme,
     render_tmpfiles_conf,
@@ -151,6 +152,7 @@ def managed_texts(dest_root: Path) -> list[tuple[str, Path, str]]:
         ("file", PATHS.profile_d_ruqola, render_profile_d_ruqola()),
         ("file", PATHS.tmpfiles_conf, render_tmpfiles_conf()),
         ("file", PATHS.needrestart_conf, render_needrestart_conf()),
+        ("unit", PATHS.nvidia_persistenced_dropin, render_nvidia_persistenced_dropin()),
         ("file", PATHS.scratch_readme, render_scratch_readme()),
         *(("unit", PATHS.systemd_dir / name, units[name]) for name in MANAGED_SYSTEMD_UNITS),
     ]

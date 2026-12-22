@@ -58,6 +58,7 @@ class _DocsHTMLInspector(HTMLParser):
         self.tabs: list[dict[str, str]] = []
         self.tabpanels: list[dict[str, str]] = []
         self.panel_element_ids: dict[str, set[str]] = {}
+        self.panel_buttons: dict[str, list[dict[str, str]]] = {}
         self.figures: list[dict[str, str]] = []
         self.svgs: list[dict[str, str]] = []
         self._active_panel: tuple[int, str] | None = None
@@ -78,6 +79,7 @@ class _DocsHTMLInspector(HTMLParser):
             self.tabpanels.append(attr_map)
             panel_id = attr_map.get("id", "")
             self.panel_element_ids[panel_id] = set()
+            self.panel_buttons[panel_id] = []
             if tag not in _VOID_TAGS:
                 self._active_panel = (len(self.stack), panel_id)
         if elem_id := attr_map.get("id"):
@@ -102,6 +104,8 @@ class _DocsHTMLInspector(HTMLParser):
             self.figures.append(attr_map)
         elif tag == "svg":
             self.svgs.append(attr_map)
+        elif tag == "button" and self._active_panel is not None:
+            self.panel_buttons[self._active_panel[1]].append(attr_map)
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "script":
@@ -249,6 +253,7 @@ def test_docs_html_contains_accessible_inline_svg_figures() -> None:
         "panel-storage": {"viz-stor-retention", "viz-stor-quota"},
         "panel-environment": {"viz-env-layers"},
         "panel-notifications": {"viz-env-alerts"},
+        "panel-troubleshooting": {"viz-triage-figure"},
     }
     figure_ids = {f.get("id", "") for f in inspector.figures if "viz-card" in f.get("class", "")}
     all_expected = {fid for ids in expected_figures_by_panel.values() for fid in ids}
@@ -258,12 +263,32 @@ def test_docs_html_contains_accessible_inline_svg_figures() -> None:
             f"Panel {panel_id!r} missing figures: {fig_ids - inspector.panel_element_ids[panel_id]}"
         )
 
-    assert len(inspector.svgs) >= 14, f"Expected inline SVGs, got {len(inspector.svgs)}"
+    assert len(inspector.svgs) >= 20, f"Expected inline SVGs, got {len(inspector.svgs)}"
     for svg in inspector.svgs:
         assert svg.get("viewbox"), f"Inline SVG missing viewBox: {svg}"
         assert svg.get("aria-hidden") == "true" or svg.get("aria-label"), (
             f"Inline SVG missing aria-label or aria-hidden: {svg}"
         )
+
+    triage_branches = ("all", "queue", "stop", "cuda", "disk")
+    expected_triage_ids = {"viz-triage-filter", *(f"viz-triage-card-{b}" for b in triage_branches)}
+    assert expected_triage_ids <= inspector.panel_element_ids["panel-troubleshooting"], (
+        f"Missing triage elements: {expected_triage_ids - inspector.panel_element_ids['panel-troubleshooting']}"
+    )
+    triage_buttons = [
+        btn
+        for btn in inspector.panel_buttons["panel-troubleshooting"]
+        if btn.get("data-filter")
+    ]
+    assert [b["data-filter"] for b in triage_buttons] == list(triage_branches)
+    assert all(b.get("type") == "button" for b in triage_buttons)
+    assert [b.get("aria-pressed") for b in triage_buttons] == [
+        "true",
+        "false",
+        "false",
+        "false",
+        "false",
+    ]
 
 
 def test_docs_html_has_zero_external_cdn_dependencies() -> None:

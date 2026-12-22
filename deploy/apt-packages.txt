@@ -1,7 +1,8 @@
-# Ubuntu 24.04 OS baseline packages for Ruqola.
+# Ubuntu 26.04 LTS OS baseline packages for Ruqola.
 # Note: msmtp, msmtp-mta, and ssmtp are intentionally omitted; Ruqola uses
 # Python stdlib smtplib via /etc/ruqola/smtp.toml.
 python3
+python3-venv
 quota
 cron
 tmux

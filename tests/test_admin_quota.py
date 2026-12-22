@@ -120,7 +120,7 @@ def test_query_quotas_fails_fast_when_quotaon_off_or_errors() -> None:
     )
     with pytest.raises(QuotaError, match="not active"):
         query_quotas(host=off_host)
-    assert off_host.calls == [["quotaon", "-p", "/"]]
+    assert off_host.calls == [["quotaon", "-p", "/home"]]
 
     def raise_sysops(_cmd: Sequence[str]) -> CommandResult:
         raise SysOpsError("quotaon missing")
@@ -143,7 +143,7 @@ def test_query_quotas_parses_csv_and_all_grace_formats() -> None:
     host = _quota_host(csv_body, quotaon_rc=1)
     rows = query_quotas(host=host)
 
-    assert host.calls == [["quotaon", "-p", "/"], ["repquota", "-u", "-O", "csv", "/"]]
+    assert host.calls == [["quotaon", "-p", "/home"], ["repquota", "-u", "-O", "csv", "/home"]]
     by_user = {row.username: row for row in rows}
     assert by_user["root"].over_soft is False
     assert by_user["root"].grace_remaining_s is None
@@ -397,27 +397,31 @@ def test_check_quotas_sends_throttled_disk_space_alerts_and_skips_unmounted_scra
         assert "URGENT" not in mailer.sent[0][1]
         assert "on /" in mailer.sent[0][1]
 
-        # 2h later: / still 91% (throttled 24h); /scratch mounted at 96% -> URGENT alert.
+        # 2h later: / still 91% (throttled 20h); /home and /scratch mounted -> both alert.
         h2 = _host_with_disk(
             {
                 "/": (100 * gib, 91 * gib, 9 * gib),
+                "/home": (500 * gib, 460 * gib, 40 * gib),
                 "/scratch": (1000 * gib, 960 * gib, 40 * gib),
             },
-            mounted={"/", "/scratch"},
+            mounted={"/", "/home", "/scratch"},
         )
         s2 = check_quotas(host=h2, state=state, mailer=mailer, now=t0 + 2 * 3600, lock_path=lock)
-        assert s2.disk_alerts == 1
+        assert s2.disk_alerts == 2
+        assert "on /home" in mailer.sent[-2][1]
+        assert "URGENT" not in mailer.sent[-2][1]
         assert "URGENT" in mailer.sent[-1][1]
         assert "/scratch" in mailer.sent[-1][1]
 
         # 3h later: / escalates from 91% -> 96% (normal -> urgent) -> alerts immediately!
-        # /scratch still 96% (only 1h since last urgent, < 6h cooldown) -> throttled.
+        # /home still 92% (1h < 20h) and /scratch still 96% (1h < 6h) -> both throttled.
         h3 = _host_with_disk(
             {
                 "/": (100 * gib, 96 * gib, 4 * gib),
+                "/home": (500 * gib, 460 * gib, 40 * gib),
                 "/scratch": (1000 * gib, 960 * gib, 40 * gib),
             },
-            mounted={"/", "/scratch"},
+            mounted={"/", "/home", "/scratch"},
         )
         s3 = check_quotas(host=h3, state=state, mailer=mailer, now=t0 + 3 * 3600, lock_path=lock)
         assert s3.disk_alerts == 1
@@ -434,7 +438,7 @@ def test_check_quotas_sends_throttled_disk_space_alerts_and_skips_unmounted_scra
         s_dry = check_quotas(
             host=h3, state=state, mailer=mailer, dry_run=True, now=t0 + 40 * 3600, lock_path=lock
         )
-        assert s_dry.disk_alerts == 2
+        assert s_dry.disk_alerts == 3
         assert len(mailer.sent) == sent_before
 
 

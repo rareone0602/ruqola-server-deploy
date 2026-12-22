@@ -525,7 +525,7 @@ def test_delete_users_drain_retry_process_kill_and_space_failures(
     monkeypatch.setattr(users, "_pids_for_uid", lambda _uid: [])
     low_host = _FakeHost(free_bytes=1024)
     with AdminState(tmp_path / "state2") as st:
-        with pytest.raises(UserAdminError, match="Insufficient free space"):
+        with pytest.raises(UserAdminError, match=r"Insufficient free space.*--no-backup"):
             delete_users(["alice"], host=low_host, state=st, drain_fn=lambda _u: None, root=root)
         assert not any(c[0] == "userdel" for c, _ in low_host.calls)
 

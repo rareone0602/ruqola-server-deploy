@@ -605,7 +605,10 @@ def _backup_user(
             sources.append((label, src))
     need = sum(_dir_size_bytes(src) for _, src in sources)
     if host.disk_usage(broot)[2] < need + USERS.backup_reserve_bytes:
-        raise UserAdminError(f"Insufficient free space to back up {username!r}: need {need}")
+        raise UserAdminError(
+            f"Insufficient free space in {broot} to back up {username!r}: need {need} bytes "
+            "(clear caches, archive manually, or re-run with --no-backup)"
+        )
     now = datetime.now(UTC)
     dst = broot / f"{username}_{now.strftime('%Y%m%d_%H%M%S')}"
     if dst.exists():

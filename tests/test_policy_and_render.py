@@ -12,6 +12,7 @@ from ruqola.render import (
     merge_etc_environment,
     render_gpuqd_service,
     render_needrestart_conf,
+    render_nvidia_persistenced_dropin,
     render_profile_d_ruqola,
     render_quota_check_service,
     render_scratch_cleanup_service,
@@ -167,13 +168,24 @@ def test_systemd_units_enforce_security_invariants() -> None:
     assert "UMask=0077" in gpuqd
     assert "RuntimeDirectoryMode=0755" in gpuqd
     assert "CAP_SYS_PTRACE" in gpuqd
-    assert "RequiresMountsFor=/scratch" not in gpuqd
+    assert "Wants=nvidia-persistenced.service" in gpuqd
+    assert "After=nvidia-persistenced.service" in gpuqd
+    assert "RequiresMountsFor=/home /scratch" in gpuqd
 
     needrestart = render_needrestart_conf()
     assert needrestart == (
         "# Managed by Ruqola. Do not edit manually.\n"
         "$nrconf{override_rc}{qr(^gpuq-job-)} = 0;\n"
     )
+
+    persistenced_dropin = render_nvidia_persistenced_dropin()
+    assert persistenced_dropin == (
+        "# Managed by Ruqola. Do not edit manually.\n"
+        "[Service]\n"
+        "ExecStart=\n"
+        "ExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --verbose\n"
+    )
+    assert "--no-persistence-mode" not in persistenced_dropin
 
     cleanup_svc = render_scratch_cleanup_service()
     assert "RequiresMountsFor=/scratch" in cleanup_svc
@@ -183,6 +195,8 @@ def test_systemd_units_enforce_security_invariants() -> None:
     quota_svc = render_quota_check_service()
     assert "PrivateDevices=true" not in quota_svc
     assert "ProtectSystem=strict" in quota_svc
+    assert "ProtectHome=read-only" in quota_svc
+    assert "RequiresMountsFor=/home" in quota_svc
 
     cleanup_timer = render_scratch_cleanup_timer()
     assert "Requires=" not in cleanup_timer

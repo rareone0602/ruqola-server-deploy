@@ -86,7 +86,9 @@ def apply_deploy(
         with file_lock(dest_path(dest_root, PATHS.run_ruqola / "deploy.lock")):
             plan = plan_deploy(source_root=source_root, dest_root=dest_root, release_id=rid)
             if not plan.has_changes:
-                restarted = _apply_systemd(host_ops, False, False) if run_systemctl else False
+                restarted = (
+                    _apply_systemd(host_ops, False, False, False) if run_systemctl else False
+                )
                 return DeployReport(rid, dest_release, None, 0, False, restarted)
             return _execute(
                 plan, source_root, dest_root, dest_release, host_ops,
@@ -154,13 +156,15 @@ def _apply_fs(
     return bdir
 
 
-def _summarize_plan(plan: DeployPlan) -> tuple[int, bool, bool]:
+def _summarize_plan(plan: DeployPlan) -> tuple[int, bool, bool, bool]:
     for item in plan.items:
         if item.detail.startswith("non-"):
             raise DeployError(f"Refused {item.detail}: {item.target!r}")
     changed = 0
-    units_changed, restart_gpuqd = False, False
-    gpuqd_unit, cur_link = str(PATHS.systemd_dir / "gpuqd.service"), str(PATHS.current_link)
+    units_changed, restart_gpuqd, restart_persistenced = False, False, False
+    gpuqd_unit = str(PATHS.systemd_dir / "gpuqd.service")
+    persistenced_dropin = str(PATHS.nvidia_persistenced_dropin)
+    cur_link = str(PATHS.current_link)
     for item in plan.items:
         if item.status in {"same", "absent"}:
             continue
@@ -168,18 +172,19 @@ def _summarize_plan(plan: DeployPlan) -> tuple[int, bool, bool]:
         if item.kind == "unit":
             units_changed = True
             restart_gpuqd = restart_gpuqd or item.target == gpuqd_unit
+            restart_persistenced = restart_persistenced or item.target == persistenced_dropin
         elif item.kind == "release" or (item.kind == "symlink" and item.target == cur_link):
             restart_gpuqd = True
         elif item.kind == "retire" and item.target.startswith(f"{PATHS.systemd_dir}/"):
             units_changed = True
-    return (changed, units_changed, restart_gpuqd)
+    return (changed, units_changed, restart_gpuqd, restart_persistenced)
 
 
 def _execute(
     plan: DeployPlan, source_root: Path, dest_root: Path, dest_release: Path,
     host: HostOps, verify_units: bool, run_systemctl: bool,
 ) -> DeployReport:
-    changed, units_changed, restart_gpuqd = _summarize_plan(plan)
+    changed, units_changed, restart_gpuqd, restart_persistenced = _summarize_plan(plan)
     rel_changed = any(i.kind == "release" and i.status != "same" for i in plan.items)
     if rel_changed and source_root.resolve() == dest_release.resolve():
         raise DeployError(f"Refused self-apply from installed release {str(dest_release)!r}")
@@ -198,7 +203,11 @@ def _execute(
             safe_rmtree_nofollow(staging)
         raise
 
-    restarted = _apply_systemd(host, units_changed, restart_gpuqd) if run_systemctl else False
+    restarted = (
+        _apply_systemd(host, units_changed, restart_gpuqd, restart_persistenced)
+        if run_systemctl
+        else False
+    )
     return DeployReport(
         plan.release_id, dest_release, backup_dir, changed, units_changed, restarted
     )
@@ -211,7 +220,9 @@ def _run_cmd(host: HostOps, argv: list[str]) -> None:
         raise DeployError(f"Command {' '.join(argv)!r} failed (exit {res.returncode}): {detail}")
 
 
-def _apply_systemd(host: HostOps, units_changed: bool, restart_gpuqd: bool) -> bool:
+def _apply_systemd(
+    host: HostOps, units_changed: bool, restart_gpuqd: bool, restart_persistenced: bool
+) -> bool:
     timers = [u for u in ENABLED_SYSTEMD_UNITS if u.endswith(".timer")]
     services = [u for u in ENABLED_SYSTEMD_UNITS if not u.endswith(".timer")]
     cmds: list[list[str]] = [["systemd-tmpfiles", "--create", str(PATHS.tmpfiles_conf)]]
@@ -223,6 +234,11 @@ def _apply_systemd(host: HostOps, units_changed: bool, restart_gpuqd: bool) -> b
         cmds.append(["systemctl", "enable", "--now", *timers])
     for argv in cmds:
         _run_cmd(host, argv)
+    if (
+        restart_persistenced
+        and host.run(["systemctl", "is-active", "nvidia-persistenced.service"]).returncode == 0
+    ):
+        _run_cmd(host, ["systemctl", "restart", "nvidia-persistenced.service"])
     if restart_gpuqd:
         _run_cmd(host, ["systemctl", "restart", "gpuqd.service"])
         return True

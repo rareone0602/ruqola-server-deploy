@@ -1269,6 +1269,172 @@
     .viz-env .lane { opacity: 1 !important; }
     .viz-env-filter { display: none; }
   }
+
+    /* === 05-troubleshooting-triage.html === */
+  .viz-triage {
+    --viz-triage-queue: #2563eb;
+    --viz-triage-stop: #dc2626;
+    --viz-triage-cuda: #0f766e;
+    --viz-triage-disk: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-triage {
+      --viz-triage-queue: #60a5fa;
+      --viz-triage-stop: #f87171;
+      --viz-triage-cuda: #2dd4bf;
+      --viz-triage-disk: #f59e0b;
+    }
+  }
+  :root[data-theme="dark"] .viz-triage {
+    --viz-triage-queue: #60a5fa;
+    --viz-triage-stop: #f87171;
+    --viz-triage-cuda: #2dd4bf;
+    --viz-triage-disk: #f59e0b;
+  }
+  .viz-triage [hidden] { display: none !important; }
+
+  .viz-triage .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .viz-triage figcaption { font-size: 0.86rem; font-weight: 600; line-height: 1.4; }
+  .viz-triage .filter { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .viz-triage .filter button {
+    padding: 0.18rem 0.6rem;
+    font: 500 0.76rem/1.5 var(--font-sans);
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .viz-triage .filter button:hover { color: var(--text); background: var(--bg-hover); }
+  .viz-triage .filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .viz-triage .filter button[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+  }
+
+  .viz-triage svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  .viz-triage .narrow { display: none; }
+  .viz-triage .narrow svg { overflow: visible; }
+  .viz-triage text { fill: var(--text); font-size: 11px; }
+  .viz-triage .t-lane { font-size: 12.5px; font-weight: 700; }
+  .viz-triage .t-strong { font-size: 11.5px; font-weight: 600; }
+  .viz-triage .t-err { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+  .viz-triage .t-cmd { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+  .viz-triage .t-ask { font-weight: 600; }
+  .viz-triage .t-note { fill: var(--text-muted); }
+  .viz-triage .c { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; }
+  .viz-triage .start { fill: var(--accent-subtle); stroke: var(--accent); }
+  .viz-triage .box { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-triage .cell { fill: var(--bg); stroke: var(--border-strong); }
+  .viz-triage .conn { fill: none; stroke: var(--text-muted); stroke-width: 1.25; }
+  .viz-triage .tip { fill: var(--text-muted); }
+  .viz-triage .lane-queue .stripe { fill: var(--viz-triage-queue); }
+  .viz-triage .lane-stop .stripe { fill: var(--viz-triage-stop); }
+  .viz-triage .lane-cuda .stripe { fill: var(--viz-triage-cuda); }
+  .viz-triage .lane-disk .stripe { fill: var(--viz-triage-disk); }
+
+  .viz-triage .lane { transition: opacity 0.12s ease; }
+  .viz-triage .wire { display: none; }
+  .viz-triage .wire .conn { stroke: var(--accent); stroke-width: 2; }
+  .viz-triage .wire .tip { fill: var(--accent); }
+  .viz-triage[data-branch="queue"] .lane:not(.lane-queue),
+  .viz-triage[data-branch="stop"] .lane:not(.lane-stop),
+  .viz-triage[data-branch="cuda"] .lane:not(.lane-cuda),
+  .viz-triage[data-branch="disk"] .lane:not(.lane-disk) { opacity: 0.25; }
+  .viz-triage:not([data-branch="all"]) .trunk { opacity: 0.25; }
+  .viz-triage[data-branch="queue"] .wire-queue,
+  .viz-triage[data-branch="stop"] .wire-stop,
+  .viz-triage[data-branch="cuda"] .wire-cuda,
+  .viz-triage[data-branch="disk"] .wire-disk { display: inline; }
+  .viz-triage[data-branch="queue"] .lane-queue .box,
+  .viz-triage[data-branch="stop"] .lane-stop .box,
+  .viz-triage[data-branch="cuda"] .lane-cuda .box,
+  .viz-triage[data-branch="disk"] .lane-disk .box { stroke: var(--accent); stroke-width: 1.5; }
+
+  .viz-triage .card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.4rem;
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .viz-triage .card p { margin: 0; }
+  .viz-triage .card-title {
+    grid-column: 1 / -1;
+    padding-left: 0.55rem;
+    border-left: 3px solid var(--border-strong);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .viz-triage .card-queue .card-title { border-color: var(--viz-triage-queue); }
+  .viz-triage .card-stop .card-title { border-color: var(--viz-triage-stop); }
+  .viz-triage .card-cuda .card-title { border-color: var(--viz-triage-cuda); }
+  .viz-triage .card-disk .card-title { border-color: var(--viz-triage-disk); }
+  .viz-triage .card-head { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
+  .viz-triage .code-wrap { margin: 0.35rem 0 0; }
+  .viz-triage pre { padding: 0.65rem 0.75rem; font-size: 0.76rem; line-height: 1.6; }
+  .viz-triage .cm { color: var(--text-muted); }
+  .viz-triage ul { margin: 0.35rem 0 0; padding: 0; list-style: none; }
+  .viz-triage li { margin: 0 0 0.35rem; }
+  .viz-triage li code,
+  .viz-triage .escalate code { display: inline-block; max-width: 100%; padding-block: 0; }
+  .viz-triage .checks li { position: relative; padding-left: 1rem; }
+  .viz-triage .checks li::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: 0.1rem;
+    width: 0.38rem;
+    height: 0.38rem;
+    background: var(--text-muted);
+    border-radius: 1px;
+  }
+  .viz-triage .escalate {
+    margin: 0.8rem 0 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    background: var(--info-bg);
+    border-left: 3px solid var(--info-border);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  @media (max-width: 820px) {
+    .viz-triage svg.wide { display: none; }
+    .viz-triage .narrow { display: block; max-width: 440px; margin: 0 auto; }
+    .viz-triage .card { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  }
+  /* A selected branch stands alone, so its card stays close to the buttons. */
+  @media screen and (max-width: 820px) {
+    .viz-triage[data-branch="queue"] .narrow .lane:not(.lane-queue),
+    .viz-triage[data-branch="stop"] .narrow .lane:not(.lane-stop),
+    .viz-triage[data-branch="cuda"] .narrow .lane:not(.lane-cuda),
+    .viz-triage[data-branch="disk"] .narrow .lane:not(.lane-disk),
+    .viz-triage:not([data-branch="all"]) .narrow .rest { display: none; }
+    .viz-triage:not([data-branch="all"]) .narrow .conn { stroke: var(--accent); stroke-width: 2; }
+    .viz-triage:not([data-branch="all"]) .narrow .tip { fill: var(--accent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viz-triage .lane { transition: none; }
+  }
+  @media print {
+    .viz-triage .lane,
+    .viz-triage .trunk { opacity: 1 !important; }
+    .viz-triage .filter { display: none; }
+    .viz-triage .card { break-inside: avoid; }
+  }
   </style>
 </head>
 <body>
@@ -1316,7 +1482,7 @@
             </div>
             <div class="spec-card">
               <div class="spec-label">OS</div>
-              <div class="spec-value">Ubuntu 24.04 LTS</div>
+              <div class="spec-value">Ubuntu 26.04 LTS</div>
             </div>
           </div>
         </div>
@@ -1384,7 +1550,7 @@
             <tbody>
               <tr>
                 <td><strong>Host</strong></td>
-                <td><code>wsserver1</code> (Mjölnir, NTU), Ubuntu 24.04 LTS</td>
+                <td><code>wsserver1</code> (Mjölnir, NTU), Ubuntu 26.04 LTS</td>
               </tr>
               <tr>
                 <td><strong>GPUs</strong></td>
@@ -1500,7 +1666,7 @@
               <path class="rule" d="M146 238V268M292 238V268M420 238V268M572 238V268"/>
               <text class="t-strong" x="162" y="249">256 logical CPUs</text><text class="t-key" x="162" y="266">Shared by all users</text>
               <text class="t-strong" x="308" y="249">755 GiB RAM</text><text class="t-key" x="308" y="266">System memory</text>
-              <text class="t-strong" x="436" y="249">Ubuntu 24.04 LTS</text><text class="t-key" x="436" y="266">Operating system</text>
+              <text class="t-strong" x="436" y="249">Ubuntu 26.04 LTS</text><text class="t-key" x="436" y="266">Operating system</text>
               <text class="t-path" x="588" y="249">gpuqd + gpuq.slice</text><text class="t-key" x="588" y="266">systemd closed device confinement</text>
             </g>
             <path class="conn" d="M136 278V302M420 278V302M704 278V302"/>
@@ -1617,7 +1783,7 @@
               <text class="t-title" x="13" y="422">Host compute</text><text class="t-key" x="323" y="422" text-anchor="end">Mjölnir · wsserver1</text>
               <path class="rule" d="M13 431H323"/>
               <text class="t-strong" x="13" y="448">256 logical CPUs</text><text class="t-strong" x="168" y="448">755 GiB RAM</text>
-              <text class="t-strong" x="13" y="466">Ubuntu 24.04 LTS</text><text class="t-path" x="168" y="466">gpuqd + gpuq.slice</text>
+              <text class="t-strong" x="13" y="466">Ubuntu 26.04 LTS</text><text class="t-path" x="168" y="466">gpuqd + gpuq.slice</text>
               <text class="t-key" x="13" y="486">systemd closed device confinement</text>
             </g>
             <path class="conn" d="M168 500V526"/>
@@ -3097,6 +3263,200 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
       <section id="troubleshooting">
         <h2>Troubleshooting <a class="anchor-link" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
         <p>Start diagnosis with <code>gpuq status</code>, <code>gpuq history</code>, and (for queued jobs) <code>gpuq why &lt;id&gt;</code>.</p>
+        <figure class="viz-card viz-triage" id="viz-triage-figure" data-branch="all">
+          <div class="head">
+            <figcaption>Diagnose your issue</figcaption>
+            <div class="filter" id="viz-triage-filter" role="group" aria-label="Highlight a branch" hidden>
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="queue" aria-pressed="false">Won't Start</button>
+            <button type="button" data-filter="stop" aria-pressed="false">Job Stopped</button>
+            <button type="button" data-filter="cuda" aria-pressed="false">CUDA &amp; Python</button>
+            <button type="button" data-filter="disk" aria-pressed="false">Disk &amp; Scratch</button>
+            </div>
+          </div>
+          <svg class="wide" viewBox="0 0 840 435" role="img" aria-label="Start with gpuq status, gpuq history and gpuq why &lt;id&gt;, then follow the branch that matches. Won't start: a job that needs a free card is a normal wait; exit 75 means usage is at or above --max-share; --devices joins only cards you already hold; request at most 4 GPUs and about 140 GiB; gpuq shell needs a terminal; if gpuqd is unreachable, retry in a few seconds. Job stopped: timed_out is the 48 hour limit, killed covers gpuq kill, Ctrl-C, a dropped SSH session or host out-of-memory, and failed means your program returned an error. CUDA and Python: do not change CUDA_VISIBLE_DEVICES, activate a venv, and reduce memory use. Disk and scratch: free space in home, or ask about files removed by the 180-day rule.">
+            <g class="root"><rect class="start" x="1" y="1" width="838" height="50" rx="6"/><text class="t-lane" x="16" y="22">Start here</text><text class="t-note" x="16" y="38">Run these first</text>
+              <text class="t-cmd" x="168" y="22">gpuq status</text><text class="t-note" x="168" y="38">Cards, running jobs, queue</text>
+              <text class="t-cmd" x="395" y="22">gpuq history</text><text class="t-note" x="395" y="38">How finished jobs ended</text>
+              <text class="t-cmd" x="622" y="22">gpuq why &lt;id&gt;</text><text class="t-note" x="622" y="38">Why a queued job is waiting</text>
+            </g>
+            <text class="t-ask" x="28" y="69">Then follow the branch that matches what you see</text>
+            <g class="trunk"><path class="conn" d="M13 51V400M13 113H22M13 248H22M13 324H22M13 400H22"/><path class="tip" d="M28 113l-7 -3.5v7z"/><path class="tip" d="M28 248l-7 -3.5v7z"/><path class="tip" d="M28 324l-7 -3.5v7z"/><path class="tip" d="M28 400l-7 -3.5v7z"/></g>
+            <g class="wire wire-queue"><path class="conn" d="M13 51V113H22"/><path class="tip" d="M28 113l-7 -3.5v7z"/></g>
+            <g class="wire wire-stop"><path class="conn" d="M13 51V248H22"/><path class="tip" d="M28 248l-7 -3.5v7z"/></g>
+            <g class="wire wire-cuda"><path class="conn" d="M13 51V324H22"/><path class="tip" d="M28 324l-7 -3.5v7z"/></g>
+            <g class="wire wire-disk"><path class="conn" d="M13 51V400H22"/><path class="tip" d="M28 400l-7 -3.5v7z"/></g>
+            <g class="lane lane-queue">
+              <rect class="box" x="28" y="79" width="811" height="127" rx="6"/><rect class="stripe" x="36" y="88" width="3" height="109" rx="1.5"/><text class="t-lane" x="47" y="103">Won't Start</text><text class="t-note" x="47" y="119">Still queued, or</text><text class="t-note" x="47" y="133">refused by gpuq</text>
+              <rect class="cell" x="158" y="87" width="219.0" height="52" rx="5"/><text class="t-err" x="168" y="103">needs 1 card(s), 0 free</text><text class="t-note" x="168" y="118">Normal wait. <tspan class="c">gpuq why &lt;id&gt;</tspan></text><text class="t-note" x="168" y="132">shows position and start time</text>
+              <rect class="cell" x="385" y="87" width="219.0" height="52" rx="5"/><text class="t-err" x="395" y="103">at or above --max-share</text><text class="t-note" x="594.0" y="103" text-anchor="end">exit 75</text><text class="t-note" x="395" y="118">Wait for your usage to decay,</text><text class="t-note" x="395" y="132">or raise or omit <tspan class="c">--max-share</tspan></text>
+              <rect class="cell" x="612" y="87" width="219.0" height="52" rx="5"/><text class="t-err" x="622" y="103">--devices N: you have no job…</text><text class="t-note" x="622" y="118">Joins only cards you already hold.</text><text class="t-note" x="622" y="132">For new cards, use <tspan class="c">-g N</tspan></text>
+              <rect class="cell" x="158" y="146" width="219.0" height="52" rx="5"/><text class="t-strong" x="168" y="162">Over 4 GPUs or 140 GB</text><text class="t-note" x="168" y="177">Request <tspan class="c">-g 1</tspan> to <tspan class="c">-g 4</tspan>, and VRAM</text><text class="t-note" x="168" y="191">that fits one H200 (~140 GiB)</text>
+              <rect class="cell" x="385" y="146" width="219.0" height="52" rx="5"/><text class="t-err" x="395" y="162">gpuq shell needs a terminal</text><text class="t-note" x="395" y="177">Run it over SSH or in <tspan class="c">tmux</tspan>.</text><text class="t-note" x="395" y="191">In scripts, use <tspan class="c">gpuq submit</tspan></text>
+              <rect class="cell" x="612" y="146" width="219.0" height="52" rx="5"/><text class="t-err" x="622" y="162">cannot reach gpuqd at…</text><text class="t-note" x="622" y="177">Daemon restarting or down. Retry in</text><text class="t-note" x="622" y="191">a few seconds, then tell the admin</text>
+            </g>
+            <g class="lane lane-stop">
+              <rect class="box" x="28" y="214" width="811" height="68" rx="6"/><rect class="stripe" x="36" y="223" width="3" height="50" rx="1.5"/><text class="t-lane" x="47" y="238">Job Stopped</text><text class="t-note" x="47" y="254">Result shown in</text><text class="t-note" x="47" y="268">gpuq history</text>
+              <rect class="cell" x="158" y="222" width="219.0" height="52" rx="5"/><text class="t-err" x="168" y="238">timed_out</text><text class="t-note" x="367.0" y="238" text-anchor="end">exit 143</text><text class="t-note" x="168" y="253">Reached the 48 h limit. Resubmit</text><text class="t-note" x="168" y="267">and resume from a checkpoint</text>
+              <rect class="cell" x="385" y="222" width="219.0" height="52" rx="5"/><text class="t-err" x="395" y="238">killed</text><text class="t-note" x="395" y="253"><tspan class="c">gpuq kill</tspan>, Ctrl-C, host OOM, or SSH</text><text class="t-note" x="395" y="267">lost without <tspan class="c">tmux</tspan> or <tspan class="c">--detach</tspan></text>
+              <rect class="cell" x="612" y="222" width="219.0" height="52" rx="5"/><text class="t-err" x="622" y="238">failed</text><text class="t-note" x="821.0" y="238" text-anchor="end">non-zero exit</text><text class="t-note" x="622" y="253">Your program hit an error. Read</text><text class="t-note" x="622" y="267"><tspan class="c">~/gpuq-logs/&lt;id&gt;.log</tspan></text>
+            </g>
+            <g class="lane lane-cuda">
+              <rect class="box" x="28" y="290" width="811" height="68" rx="6"/><rect class="stripe" x="36" y="299" width="3" height="50" rx="1.5"/><text class="t-lane" x="47" y="314">CUDA &amp; Python</text><text class="t-note" x="47" y="330">Error raised inside</text><text class="t-note" x="47" y="344">your job</text>
+              <rect class="cell" x="158" y="298" width="219.0" height="52" rx="5"/><text class="t-err" x="168" y="314">invalid device ordinal</text><text class="t-note" x="168" y="329"><tspan class="c">CUDA_VISIBLE_DEVICES</tspan> changed.</text><text class="t-note" x="168" y="343">Use <tspan class="c">cuda:0</tspan> to <tspan class="c">cuda:&lt;g-1&gt;</tspan></text>
+              <rect class="cell" x="385" y="298" width="219.0" height="52" rx="5"/><text class="t-err" x="395" y="314">externally-managed-environment</text><text class="t-note" x="395" y="329">Activate a venv before submitting.</text><text class="t-note" x="395" y="343">Use <tspan class="c">bash -c</tspan>, never <tspan class="c">bash -lc</tspan></text>
+              <rect class="cell" x="612" y="298" width="219.0" height="52" rx="5"/><text class="t-err" x="622" y="314">CUDA out of memory</text><text class="t-note" x="622" y="329">Lower batch size, BF16, gradient</text><text class="t-note" x="622" y="343">checkpointing, JAX/TF prealloc off</text>
+            </g>
+            <g class="lane lane-disk">
+              <rect class="box" x="28" y="366" width="811" height="68" rx="6"/><rect class="stripe" x="36" y="375" width="3" height="50" rx="1.5"/><text class="t-lane" x="47" y="390">Disk &amp; Scratch</text><text class="t-note" x="47" y="406">Home is full, or</text><text class="t-note" x="47" y="420">a file is gone</text>
+              <rect class="cell" x="158" y="374" width="332.5" height="52" rx="5"/><text class="t-err" x="168" y="390">Disk quota exceeded</text><text class="t-note" x="480.5" y="390" text-anchor="end">in ~</text><text class="t-note" x="168" y="405">Check <tspan class="c">quota -s</tspan>, then run <tspan class="c">pip cache purge</tspan> and</text><text class="t-note" x="168" y="419">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
+              <rect class="cell" x="498.5" y="374" width="332.5" height="52" rx="5"/><text class="t-strong" x="508.5" y="390">File missing from /scratch</text><text class="t-note" x="508.5" y="405">Deleted once <tspan class="c">atime</tspan> and <tspan class="c">ctime</tspan> both pass 180 days.</text><text class="t-note" x="508.5" y="419">The admin can check the deletion manifest</text>
+            </g>
+          </svg>
+          <div class="narrow" role="img" aria-label="Start with gpuq status, gpuq history and gpuq why &lt;id&gt;, then follow the branch that matches. Won't start: a job that needs a free card is a normal wait; exit 75 means usage is at or above --max-share; --devices joins only cards you already hold; request at most 4 GPUs and about 140 GiB; gpuq shell needs a terminal; if gpuqd is unreachable, retry in a few seconds. Job stopped: timed_out is the 48 hour limit, killed covers gpuq kill, Ctrl-C, a dropped SSH session or host out-of-memory, and failed means your program returned an error. CUDA and Python: do not change CUDA_VISIBLE_DEVICES, activate a venv, and reduce memory use. Disk and scratch: free space in home, or ask about files removed by the 180-day rule.">
+            <svg viewBox="0 0 336 120" aria-hidden="true"><rect class="start" x="1" y="1" width="334" height="92" rx="6"/><text class="t-lane" x="12" y="21">Start here</text><text class="t-cmd" x="12" y="42">gpuq status</text><text class="t-note" x="116" y="42">Cards, running jobs, queue</text><text class="t-cmd" x="12" y="62">gpuq history</text><text class="t-note" x="116" y="62">How finished jobs ended</text><text class="t-cmd" x="12" y="82">gpuq why &lt;id&gt;</text><text class="t-note" x="116" y="82">Why a queued job is waiting</text><path class="conn" d="M9 93V120"/><text class="t-ask" x="22" y="111">Then follow the branch that matches</text></svg>
+            <svg class="lane lane-queue" viewBox="0 0 336 402" aria-hidden="true">
+              <path class="conn" d="M9 -1V22H16"/><path class="conn rest" d="M9 22V402"/><path class="tip" d="M22 22l-7 -3.5v7z"/>
+              <rect class="box" x="22" y="1" width="313" height="393" rx="6"/><rect class="stripe" x="30" y="9" width="3" height="28" rx="1.5"/><text class="t-lane" x="40" y="20">Won't Start</text><text class="t-note" x="40" y="35">Still queued, or refused by gpuq</text>
+              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">needs 1 card(s), 0 free</text><text class="t-note" x="40" y="75">Normal wait. <tspan class="c">gpuq why &lt;id&gt;</tspan> shows</text><text class="t-note" x="40" y="89">your position and start time</text>
+              <rect class="cell" x="30" y="102" width="297" height="52" rx="5"/><text class="t-err" x="40" y="118">at or above --max-share</text><text class="t-note" x="317" y="118" text-anchor="end">exit 75</text><text class="t-note" x="40" y="133">Wait for your usage to decay,</text><text class="t-note" x="40" y="147">or raise or omit <tspan class="c">--max-share</tspan></text>
+              <rect class="cell" x="30" y="160" width="297" height="52" rx="5"/><text class="t-err" x="40" y="176">--devices N: you have no job…</text><text class="t-note" x="40" y="191">Joins only cards you already hold.</text><text class="t-note" x="40" y="205">For new cards, use <tspan class="c">-g N</tspan></text>
+              <rect class="cell" x="30" y="218" width="297" height="52" rx="5"/><text class="t-strong" x="40" y="234">Over 4 GPUs or 140 GB</text><text class="t-note" x="40" y="249">Request <tspan class="c">-g 1</tspan> to <tspan class="c">-g 4</tspan>, and VRAM</text><text class="t-note" x="40" y="263">that fits one H200 (~140 GiB)</text>
+              <rect class="cell" x="30" y="276" width="297" height="52" rx="5"/><text class="t-err" x="40" y="292">gpuq shell needs a terminal</text><text class="t-note" x="40" y="307">Run it over SSH or in <tspan class="c">tmux</tspan>.</text><text class="t-note" x="40" y="321">In scripts, use <tspan class="c">gpuq submit</tspan></text>
+              <rect class="cell" x="30" y="334" width="297" height="52" rx="5"/><text class="t-err" x="40" y="350">cannot reach gpuqd at…</text><text class="t-note" x="40" y="365">Daemon restarting or down. Retry in</text><text class="t-note" x="40" y="379">a few seconds, then tell the admin</text>
+            </svg>
+            <svg class="lane lane-stop" viewBox="0 0 336 228" aria-hidden="true">
+              <path class="conn" d="M9 -1V22H16"/><path class="conn rest" d="M9 22V228"/><path class="tip" d="M22 22l-7 -3.5v7z"/>
+              <rect class="box" x="22" y="1" width="313" height="219" rx="6"/><rect class="stripe" x="30" y="9" width="3" height="28" rx="1.5"/><text class="t-lane" x="40" y="20">Job Stopped</text><text class="t-note" x="40" y="35">Result shown in gpuq history</text>
+              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">timed_out</text><text class="t-note" x="317" y="60" text-anchor="end">exit 143</text><text class="t-note" x="40" y="75">Reached the 48 h limit. Resubmit</text><text class="t-note" x="40" y="89">and resume from a checkpoint</text>
+              <rect class="cell" x="30" y="102" width="297" height="52" rx="5"/><text class="t-err" x="40" y="118">killed</text><text class="t-note" x="40" y="133"><tspan class="c">gpuq kill</tspan>, Ctrl-C, host OOM, or SSH</text><text class="t-note" x="40" y="147">lost without <tspan class="c">tmux</tspan> or <tspan class="c">--detach</tspan></text>
+              <rect class="cell" x="30" y="160" width="297" height="52" rx="5"/><text class="t-err" x="40" y="176">failed</text><text class="t-note" x="317" y="176" text-anchor="end">non-zero exit</text><text class="t-note" x="40" y="191">Your program hit an error. Read</text><text class="t-note" x="40" y="205"><tspan class="c">~/gpuq-logs/&lt;id&gt;.log</tspan></text>
+            </svg>
+            <svg class="lane lane-cuda" viewBox="0 0 336 228" aria-hidden="true">
+              <path class="conn" d="M9 -1V22H16"/><path class="conn rest" d="M9 22V228"/><path class="tip" d="M22 22l-7 -3.5v7z"/>
+              <rect class="box" x="22" y="1" width="313" height="219" rx="6"/><rect class="stripe" x="30" y="9" width="3" height="28" rx="1.5"/><text class="t-lane" x="40" y="20">CUDA &amp; Python</text><text class="t-note" x="40" y="35">Error raised inside your job</text>
+              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">invalid device ordinal</text><text class="t-note" x="40" y="75"><tspan class="c">CUDA_VISIBLE_DEVICES</tspan> changed.</text><text class="t-note" x="40" y="89">Use <tspan class="c">cuda:0</tspan> to <tspan class="c">cuda:&lt;g-1&gt;</tspan></text>
+              <rect class="cell" x="30" y="102" width="297" height="52" rx="5"/><text class="t-err" x="40" y="118">externally-managed-environment</text><text class="t-note" x="40" y="133">Activate a venv before submitting.</text><text class="t-note" x="40" y="147">Use <tspan class="c">bash -c</tspan>, never <tspan class="c">bash -lc</tspan></text>
+              <rect class="cell" x="30" y="160" width="297" height="52" rx="5"/><text class="t-err" x="40" y="176">CUDA out of memory</text><text class="t-note" x="40" y="191">Lower batch size, BF16, gradient</text><text class="t-note" x="40" y="205">checkpointing, JAX/TF prealloc off</text>
+            </svg>
+            <svg class="lane lane-disk" viewBox="0 0 336 163" aria-hidden="true">
+              <path class="conn" d="M9 -1V22H16"/><path class="tip" d="M22 22l-7 -3.5v7z"/>
+              <rect class="box" x="22" y="1" width="313" height="161" rx="6"/><rect class="stripe" x="30" y="9" width="3" height="28" rx="1.5"/><text class="t-lane" x="40" y="20">Disk &amp; Scratch</text><text class="t-note" x="40" y="35">Home is full, or a file is gone</text>
+              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">Disk quota exceeded</text><text class="t-note" x="317" y="60" text-anchor="end">in ~</text><text class="t-note" x="40" y="75">Check <tspan class="c">quota -s</tspan>, run <tspan class="c">pip cache purge</tspan>,</text><text class="t-note" x="40" y="89">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
+              <rect class="cell" x="30" y="102" width="297" height="52" rx="5"/><text class="t-strong" x="40" y="118">File missing from /scratch</text><text class="t-note" x="40" y="133"><tspan class="c">atime</tspan> and <tspan class="c">ctime</tspan> both passed 180 days.</text><text class="t-note" x="40" y="147">Admin can check the deletion manifest</text>
+            </svg>
+          </div>
+          <div class="card card-all" id="viz-triage-card-all" data-card="all">
+            <p class="card-title">Not sure which branch fits?</p>
+            <div>
+              <p class="card-head">First commands</p>
+              <div class="code-wrap"><pre><code><span class="cm"># Cards, running jobs and the queue</span>
+gpuq status
+<span class="cm"># Recent finished jobs and their results</span>
+gpuq history
+<span class="cm"># Queued jobs: position and start time</span>
+gpuq why &lt;id&gt;</code></pre></div>
+            </div>
+            <div>
+              <p class="card-head">Which branch</p>
+              <ul>
+                <li><strong>Won't Start:</strong> the job is still queued, or <code>gpuq</code> refused it.</li>
+                <li><strong>Job Stopped:</strong> <code>gpuq history</code> shows <code>timed_out</code>, <code>killed</code> or <code>failed</code>.</li>
+                <li><strong>CUDA &amp; Python:</strong> the terminal or job log shows a CUDA or Python error.</li>
+                <li><strong>Disk &amp; Scratch:</strong> writes to <code>~</code> fail, or a <code>/scratch</code> file is gone.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card card-queue" id="viz-triage-card-queue" data-card="queue">
+            <p class="card-title">Won't Start</p>
+            <div>
+              <p class="card-head">First commands</p>
+              <div class="code-wrap"><pre><code><span class="cm"># Position, share usage, start time</span>
+gpuq why &lt;id&gt;
+<span class="cm"># Free cards and the ordered queue</span>
+gpuq status
+<span class="cm"># Your decayed usage, for exit code 75</span>
+gpuq share</code></pre></div>
+            </div>
+            <div>
+              <p class="card-head">Fix checklist</p>
+              <ul class="checks">
+                <li><code>needs 1 card(s), 0 free</code> is a normal wait. Leave the job in the queue.</li>
+                <li>Exit code <code>75</code>: wait for your usage to decay, or raise or omit <code>--max-share</code>.</li>
+                <li><code>--devices N</code> only joins a card your running job holds. For a new card, omit it and use <code>-g N</code>.</li>
+                <li>Request at most 4 GPUs, and VRAM within one H200 card (~140&nbsp;GiB).</li>
+                <li>Run <code>gpuq shell</code> in an SSH terminal or <code>tmux</code>. Use <code>gpuq submit</code> in scripts.</li>
+                <li><code>cannot reach gpuqd</code>: wait a few seconds and retry. If it persists, contact the administrator.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card card-stop" id="viz-triage-card-stop" data-card="stop">
+            <p class="card-title">Job Stopped</p>
+            <div>
+              <p class="card-head">First commands</p>
+              <div class="code-wrap"><pre><code><span class="cm"># How recent jobs ended</span>
+gpuq history
+<span class="cm"># Output of a detached job</span>
+tail -n 50 ~/gpuq-logs/&lt;id&gt;.log
+<span class="cm"># Resubmit so it survives an SSH drop</span>
+gpuq submit --detach -- python train.py</code></pre></div>
+            </div>
+            <div>
+              <p class="card-head">Fix checklist</p>
+              <ul class="checks">
+                <li><code>timed_out</code>: the job got <code>SIGTERM</code> at 48 h, then <code>SIGKILL</code> 10&nbsp;s later. Save checkpoints and resubmit to resume.</li>
+                <li><code>killed</code> when SSH dropped: use <code>tmux</code> or <code>--detach</code> next time.</li>
+                <li><code>killed</code> with no <code>gpuq kill</code>, <code>Ctrl-C</code> or closed terminal: suspect the host OOM killer and check the job's RAM use.</li>
+                <li><code>failed</code>: read the traceback in <code>~/gpuq-logs/&lt;id&gt;.log</code>, or in your terminal if the job was attached.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card card-cuda" id="viz-triage-card-cuda" data-card="cuda">
+            <p class="card-title">CUDA &amp; Python</p>
+            <div>
+              <p class="card-head">First commands</p>
+              <div class="code-wrap"><pre><code><span class="cm"># Other jobs of yours on the card</span>
+gpuq status
+<span class="cm"># Find lines that overwrite the GPU list</span>
+grep -n CUDA_VISIBLE_DEVICES ~/.bashrc
+<span class="cm"># Activate the venv before submitting</span>
+source ~/venvs/myenv/bin/activate
+gpuq submit -- python train.py</code></pre></div>
+            </div>
+            <div>
+              <p class="card-head">Fix checklist</p>
+              <ul class="checks">
+                <li>Remove any <code>CUDA_VISIBLE_DEVICES</code> line from your script and <code>~/.bashrc</code>.</li>
+                <li>Address your cards as <code>cuda:0</code> to <code>cuda:&lt;g-1&gt;</code>, where <code>g</code> is the <code>-g</code> value.</li>
+                <li>For <code>externally-managed-environment</code> or <code>python: command not found</code>, activate a venv in <code>~/venvs/</code>. Wrap shell expressions in <code>bash -c</code>, never <code>bash -lc</code>.</li>
+                <li>Out of memory: lower the batch size, train in BF16, enable gradient checkpointing.</li>
+                <li>JAX: set <code>XLA_PYTHON_CLIENT_PREALLOCATE=false</code>. TensorFlow: set <code>TF_FORCE_GPU_ALLOW_GROWTH=true</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card card-disk" id="viz-triage-card-disk" data-card="disk">
+            <p class="card-title">Disk &amp; Scratch</p>
+            <div>
+              <p class="card-head">First commands</p>
+              <div class="code-wrap"><pre><code><span class="cm"># Home usage, limits and grace period</span>
+quota -s
+<span class="cm"># Largest directories in home first</span>
+du -h --max-depth=1 ~ | sort -hr
+<span class="cm"># Clear the pip download cache</span>
+pip cache purge</code></pre></div>
+            </div>
+            <div>
+              <p class="card-head">Fix checklist</p>
+              <ul class="checks">
+                <li>Bring <code>~</code> below the 90 GiB soft limit. At 100 GiB, writes fail immediately.</li>
+                <li>Move checkpoints and data to <code>/scratch/users/$USER/</code>. It is not backed up.</li>
+                <li>Missing <code>/scratch</code> file: it is deleted once <code>atime</code> (read) and <code>ctime</code> (change) are both over 180 days old.</li>
+                <li>Ask the server administrator to look up the path in the deletion manifest.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="escalate"><strong>Escalating to admin?</strong> Include: username, job ID, exact command and error, the <code>gpuq history</code> line, and current <code>gpuq status</code> and <code>nvidia-smi</code> output.</p>
+        </figure>
         <div class="table-wrap">
           <table>
             <thead>
@@ -3604,6 +3964,35 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
       });
     });
     bar.hidden = false;
+  })();
+
+    /* === 05-troubleshooting-triage.html === */
+  (function () {
+    var fig = document.getElementById("viz-triage-figure");
+    var bar = document.getElementById("viz-triage-filter");
+    if (!fig || !bar) {
+      return;
+    }
+    var buttons = Array.prototype.slice.call(bar.querySelectorAll("button"));
+    var cards = Array.prototype.slice.call(fig.querySelectorAll("[data-card]"));
+
+    function show(branch) {
+      fig.setAttribute("data-branch", branch);
+      buttons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === branch));
+      });
+      cards.forEach(function (card) {
+        card.hidden = card.getAttribute("data-card") !== branch;
+      });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        show(btn.getAttribute("data-filter"));
+      });
+    });
+    bar.hidden = false;
+    show("all");
   })();
   </script>
 </body>

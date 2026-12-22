@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from ruqola.policy import ENV, GPUQ, PATHS, SCRATCH
+from ruqola.policy import ENV, GPUQ, PATHS, QUOTA, SCRATCH
 
 _ENV_LINE_RE = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
 
@@ -164,12 +164,24 @@ def render_needrestart_conf() -> str:
     )
 
 
+def render_nvidia_persistenced_dropin() -> str:
+    """Render nvidia-persistenced.service drop-in without Ubuntu's --no-persistence-mode."""
+    return (
+        "# Managed by Ruqola. Do not edit manually.\n"
+        "[Service]\n"
+        "ExecStart=\n"
+        "ExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --verbose\n"
+    )
+
+
 def render_gpuqd_service() -> str:
     """Render gpuqd.service with isolated launcher, private state, and nvidia-uvm preload."""
     return (
         "[Unit]\n"
         "Description=Ruqola GPU queue daemon (gpuqd)\n"
+        "Wants=nvidia-persistenced.service\n"
         "After=nvidia-persistenced.service\n"
+        f"RequiresMountsFor={PATHS.home_base} {PATHS.scratch_mount}\n"
         "\n"
         "[Service]\n"
         "Type=simple\n"
@@ -250,6 +262,7 @@ def render_quota_check_service() -> str:
         "[Unit]\n"
         "Description=Ruqola daily home quota check\n"
         "After=multi-user.target\n"
+        f"RequiresMountsFor={QUOTA.mount_point}\n"
         "\n"
         "[Service]\n"
         "Type=oneshot\n"
@@ -260,7 +273,7 @@ def render_quota_check_service() -> str:
         "StandardError=journal\n"
         "NoNewPrivileges=true\n"
         "ProtectSystem=strict\n"
-        "ProtectHome=true\n"
+        "ProtectHome=read-only\n"
         f"ReadWritePaths={PATHS.ruqola_state_dir} {PATHS.run_ruqola}\n"
         "PrivateTmp=true\n"
         "ProtectKernelTunables=true\n"

@@ -63,6 +63,7 @@ def run_doctor(
             _check_scratch_mount(mounts_path),
             _check_home_quota(active_host),
             _check_nvidia_uvm(dest_root),
+            _check_nvidia_persistence_mode(active_host),
             *_check_systemd_units(active_host),
         ])
     if live_gpuq:
@@ -129,7 +130,9 @@ def _check_scratch_mount(mounts_path: Path) -> DoctorCheck:
         return DoctorCheck(
             "scratch_mount", False, f"{target} mounted with noatime (breaks retention)"
         )
-    return DoctorCheck("scratch_mount", True, f"mounted ({match[0]}, atime active)")
+    if "ro" in match[1]:
+        return DoctorCheck("scratch_mount", False, f"{target} is mounted read-only")
+    return DoctorCheck("scratch_mount", True, f"mounted ({match[0]}, rw, atime active)")
 
 
 def _check_home_quota(host: HostOps) -> DoctorCheck:
@@ -160,6 +163,28 @@ def _check_nvidia_uvm(dest_root: Path) -> DoctorCheck:
     if stat.S_ISCHR(st.st_mode) or stat.S_ISREG(st.st_mode):
         return DoctorCheck("nvidia_uvm", True, f"{_NVIDIA_UVM_DEV} present")
     return DoctorCheck("nvidia_uvm", False, f"{_NVIDIA_UVM_DEV} is not a char or regular file")
+
+
+def _check_nvidia_persistence_mode(host: HostOps) -> DoctorCheck:
+    try:
+        res = host.run(
+            ["nvidia-smi", "--query-gpu=persistence_mode", "--format=csv,noheader"],
+            timeout=15.0,
+        )
+    except SysOpsError as exc:
+        return DoctorCheck("nvidia_persistence", False, f"nvidia-smi failed: {exc}")
+    if res.returncode != 0:
+        detail = res.stderr.strip() or res.stdout.strip() or f"exit {res.returncode}"
+        return DoctorCheck("nvidia_persistence", False, f"nvidia-smi error: {detail}")
+    modes = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+    if not modes:
+        return DoctorCheck("nvidia_persistence", False, "no GPUs reported by nvidia-smi")
+    disabled = [f"gpu{i}={mode}" for i, mode in enumerate(modes) if mode.lower() != "enabled"]
+    if disabled:
+        return DoctorCheck(
+            "nvidia_persistence", False, f"persistence mode off: {', '.join(disabled)}"
+        )
+    return DoctorCheck("nvidia_persistence", True, f"enabled on {len(modes)} GPU(s)")
 
 
 def _check_systemd_units(host: HostOps) -> list[DoctorCheck]:

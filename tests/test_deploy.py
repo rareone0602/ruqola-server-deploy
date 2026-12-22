@@ -21,7 +21,11 @@ from ruqola.deploy import (
     run_doctor,
 )
 from ruqola.policy import MANAGED_SYSTEMD_UNITS, PATHS
-from ruqola.render import render_needrestart_conf, render_profile_d_ruqola
+from ruqola.render import (
+    render_needrestart_conf,
+    render_nvidia_persistenced_dropin,
+    render_profile_d_ruqola,
+)
 from ruqola.sysops import CommandResult, file_lock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +163,13 @@ def test_plan_diff_apply_and_idempotency(tmp_path: Path) -> None:
     assert stat.S_IMODE(needrestart_file.stat().st_mode) == 0o644
     assert needrestart_file.read_text(encoding="utf-8") == render_needrestart_conf()
 
+    persistenced_dropin = (
+        root / "etc" / "systemd" / "system" / "nvidia-persistenced.service.d" / "ruqola.conf"
+    )
+    assert persistenced_dropin.is_file()
+    assert stat.S_IMODE(persistenced_dropin.stat().st_mode) == 0o644
+    assert persistenced_dropin.read_text(encoding="utf-8") == render_nvidia_persistenced_dropin()
+
     assert os.readlink(root / "opt/ruqola/current") == "releases/2.0.0-test1"
     assert (root / "opt/ruqola/releases/2.0.0-test1/RELEASE_ID").read_text(encoding="utf-8") == (
         "2.0.0-test1\n"
@@ -200,9 +211,13 @@ def test_apply_deploy_selective_gpuqd_restart_and_same_id_replace(tmp_path: Path
     )
     assert first.gpuqd_restarted is True
     assert ["systemctl", "daemon-reload"] in host.calls
+    assert ["systemctl", "restart", "nvidia-persistenced.service"] in host.calls
     assert ["systemctl", "restart", "gpuqd.service"] in host.calls
+    assert host.calls.index(["systemctl", "restart", "nvidia-persistenced.service"]) < (
+        host.calls.index(["systemctl", "restart", "gpuqd.service"])
+    )
 
-    # Config-only change must NOT restart gpuqd or reload systemd.
+    # Config-only change must NOT restart gpuqd, nvidia-persistenced, or reload systemd.
     host.calls.clear()
     (root / "scratch" / "README.txt").write_text("drifted\n", encoding="utf-8")
     cfg_rep = apply_deploy(
@@ -217,9 +232,48 @@ def test_apply_deploy_selective_gpuqd_restart_and_same_id_replace(tmp_path: Path
     assert cfg_rep.units_changed is False
     assert cfg_rep.gpuqd_restarted is False
     assert ["systemctl", "restart", "gpuqd.service"] not in host.calls
+    assert ["systemctl", "restart", "nvidia-persistenced.service"] not in host.calls
     assert ["systemctl", "daemon-reload"] not in host.calls
 
-    # Drifted same-ID release archives previous release tree and restarts gpuqd.
+    # Drop-in-only drift reloads systemd and restarts nvidia-persistenced without restarting gpuqd.
+    host.calls.clear()
+    dropin = root / "etc/systemd/system/nvidia-persistenced.service.d/ruqola.conf"
+    dropin.write_text("# drifted\n", encoding="utf-8")
+    dropin_rep = apply_deploy(
+        source_root=src,
+        dest_root=root,
+        release_id="2.0.0-r1",
+        host=host,
+        verify_units=False,
+        run_systemctl=True,
+    )
+    assert dropin_rep.changed_count == 1
+    assert dropin_rep.units_changed is True
+    assert dropin_rep.gpuqd_restarted is False
+    assert ["systemctl", "daemon-reload"] in host.calls
+    assert ["systemctl", "restart", "nvidia-persistenced.service"] in host.calls
+    assert ["systemctl", "restart", "gpuqd.service"] not in host.calls
+
+    # When nvidia-persistenced is inactive, drop-in drift reloads systemd without restarting it.
+    inactive_host = _FakeHost(
+        lambda cmd: CommandResult(3, "inactive\n", "")
+        if cmd == ["systemctl", "is-active", "nvidia-persistenced.service"]
+        else CommandResult(0, "", "")
+    )
+    dropin.write_text("# drifted again\n", encoding="utf-8")
+    inactive_rep = apply_deploy(
+        source_root=src,
+        dest_root=root,
+        release_id="2.0.0-r1",
+        host=inactive_host,
+        verify_units=False,
+        run_systemctl=True,
+    )
+    assert inactive_rep.units_changed is True
+    assert ["systemctl", "daemon-reload"] in inactive_host.calls
+    assert ["systemctl", "restart", "nvidia-persistenced.service"] not in inactive_host.calls
+
+    # Drifted same-ID release archives previous release tree and restarts gpuqd only.
     host.calls.clear()
     (src / "ruqola" / "extra.py").write_text("X = 1\n", encoding="utf-8")
     rel_rep = apply_deploy(
@@ -231,6 +285,7 @@ def test_apply_deploy_selective_gpuqd_restart_and_same_id_replace(tmp_path: Path
         run_systemctl=True,
     )
     assert rel_rep.gpuqd_restarted is True
+    assert ["systemctl", "restart", "nvidia-persistenced.service"] not in host.calls
     assert rel_rep.backup_dir is not None
     assert (rel_rep.backup_dir / "releases" / "2.0.0-r1" / "ruqola" / "__init__.py").is_file()
     assert (root / "opt/ruqola/releases/2.0.0-r1/ruqola/extra.py").is_file()
@@ -397,7 +452,9 @@ def test_run_doctor_checks_all_invariants(
 
     def _healthy(cmd: list[str]) -> CommandResult:
         if cmd[0] == "quotaon":
-            return CommandResult(0, "user quota on / (/dev/sda1) is on\n", "")
+            return CommandResult(0, "user quota on /home (/dev/lv-home) is on\n", "")
+        if cmd[0] == "nvidia-smi":
+            return CommandResult(0, "Enabled\nEnabled\n", "")
         if cmd[:2] in (["systemctl", "is-enabled"], ["systemctl", "is-active"]):
             return CommandResult(0, "enabled\n" if cmd[1] == "is-enabled" else "active\n", "")
         return CommandResult(0, "", "")
@@ -418,6 +475,8 @@ def test_run_doctor_checks_all_invariants(
     assert by_name["retired_host_files"].ok is True
     assert by_name["scratch_mount"].ok is True
     assert by_name["nvidia_uvm"].ok is True
+    assert by_name["nvidia_persistence"].ok is True
+    assert "2 GPU(s)" in by_name["nvidia_persistence"].detail
 
     # Doctor must fail gpuqd_socket when driver is False or daemon reports an error.
     for bad_reply in (
@@ -455,7 +514,9 @@ def test_run_doctor_checks_all_invariants(
 
     def _unhealthy(cmd: list[str]) -> CommandResult:
         if cmd[0] == "quotaon":
-            return CommandResult(0, "user quota on / (/dev/sda1) is off\n", "")
+            return CommandResult(0, "user quota on /home (/dev/lv-home) is off\n", "")
+        if cmd[0] == "nvidia-smi":
+            return CommandResult(0, "Enabled\nDisabled\n", "")
         return _healthy(cmd)
 
     bad = {
@@ -476,6 +537,26 @@ def test_run_doctor_checks_all_invariants(
     assert bad["scratch_mount"].ok is False
     assert bad["home_quota"].ok is False
     assert bad["nvidia_uvm"].ok is False
+    assert bad["nvidia_persistence"].ok is False
+    assert "gpu1=Disabled" in bad["nvidia_persistence"].detail
+
+    # Read-only /scratch mount must also fail doctor.
+    mounts.write_text("/dev/nvme1n1p1 /scratch ext4 ro,relatime 0 0\n", encoding="utf-8")
+    ro_checks = {
+        c.name: c
+        for c in run_doctor(
+            source_root=src,
+            dest_root=root,
+            host=_FakeHost(_healthy),
+            check_live_host=True,
+            check_live_gpuq=False,
+            release_id="2.0.0-doc",
+            expected_smtp_uid=os.getuid(),
+            mounts_path=mounts,
+        )
+    }
+    assert ro_checks["scratch_mount"].ok is False
+    assert "read-only" in ro_checks["scratch_mount"].detail
 
 
 def test_build_bundle_deterministic_and_extractable_without_git(tmp_path: Path) -> None:
