@@ -26,7 +26,8 @@
       --warn-border: #d97706;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --sidebar-w: 272px;
+      --content-max: 920px;
+      --sticky-offset: 6.75rem;
       --radius: 6px;
     }
 
@@ -76,7 +77,13 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 1.5rem;
+      scroll-padding-top: var(--sticky-offset);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
     }
 
     body {
@@ -116,73 +123,6 @@
       border-radius: var(--radius);
     }
 
-    .layout {
-      display: grid;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--bg-subtle);
-      border-right: 1px solid var(--border);
-      padding: 1.25rem 1rem 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding-bottom: 0.75rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 0.15rem;
-      font-family: var(--font-mono);
-    }
-
-    .theme-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 0.75rem;
-      padding: 0.3rem 0.55rem;
-      border-radius: var(--radius);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .theme-btn:hover {
-      background: var(--bg-hover);
-    }
-
-    .nav-filter-wrap {
-      display: none;
-    }
-
-    .js-enabled .nav-filter-wrap {
-      display: block;
-    }
-
     .js-only {
       display: none;
     }
@@ -191,130 +131,162 @@
       display: inline-flex;
     }
 
-    .nav-filter {
-      width: 100%;
-      padding: 0.42rem 0.65rem;
-      font-family: var(--font-sans);
-      font-size: 0.84rem;
-      color: var(--text);
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
       background: var(--bg);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-    }
-
-    .nav-filter:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-    }
-
-    .nav-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .nav-group {
-      margin-top: 0.35rem;
-    }
-
-    .nav-group:first-child {
-      margin-top: 0;
-    }
-
-    .nav-link {
-      display: block;
-      padding: 0.3rem 0.55rem;
-      border-radius: var(--radius);
-      color: var(--text);
-      font-size: 0.87rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .nav-link:hover {
-      background: var(--bg-hover);
-      text-decoration: none;
-    }
-
-    .nav-link.active {
-      background: var(--accent-subtle);
-      color: var(--accent);
-    }
-
-    .nav-sublist {
-      list-style: none;
-      margin: 0.1rem 0 0.25rem;
-      padding-left: 0.75rem;
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-    }
-
-    .nav-sublink {
-      display: block;
-      padding: 0.22rem 0.5rem;
-      border-radius: var(--radius);
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      text-decoration: none;
-    }
-
-    .nav-sublink:hover {
-      background: var(--bg-hover);
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .nav-sublink.active {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .nav-hidden {
-      display: none;
-    }
-
-    .mobile-nav {
-      display: none;
-      background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1rem;
     }
 
-    .mobile-nav summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .mobile-nav-links {
+    .header-bar {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
       flex-wrap: wrap;
-      gap: 0.45rem 0.9rem;
-      margin-top: 0.65rem;
-      font-size: 0.86rem;
+      gap: 0.4rem;
+      color: var(--text);
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand:hover,
+    .brand:focus-visible {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sep {
+      color: var(--text-muted);
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    .theme-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .tab-bar {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    .tablist {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0 0.65rem;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 0.15rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.62rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      text-decoration: none;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+      text-decoration: none;
+    }
+
+    .tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      text-decoration: none;
+    }
+
+    .tab[aria-selected="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+      background: transparent;
     }
 
     .content {
-      max-width: 900px;
+      max-width: var(--content-max);
       width: 100%;
-      padding: 2rem 2.5rem 4rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
     }
 
-    .page-header {
-      padding-bottom: 1.25rem;
+    .js-enabled .tab-panel.is-hidden {
+      display: none;
+    }
+
+    .tab-panel + .tab-panel {
+      margin-top: 2.75rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .js-enabled .tab-panel + .tab-panel {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .overview-intro {
+      padding-bottom: 1.15rem;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.25rem;
     }
 
-    .page-header h1 {
+    .overview-intro h1 {
       margin: 0 0 0.4rem;
-      font-size: 1.95rem;
+      font-size: 1.85rem;
       line-height: 1.2;
       letter-spacing: -0.015em;
     }
@@ -322,14 +294,14 @@
     .lead {
       margin: 0;
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .spec-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 0.65rem;
-      margin-top: 1.15rem;
+      margin-top: 1.1rem;
     }
 
     .spec-card {
@@ -353,11 +325,52 @@
       margin-top: 0.15rem;
     }
 
-    section {
-      margin-top: 2.5rem;
+    .jump-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.45rem;
+      padding: 0.65rem 0.85rem;
+      margin: 0 0 1.35rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
-    section:first-of-type {
+    .jump-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .jump-link {
+      display: inline-block;
+      font-size: 0.81rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.16rem 0.62rem;
+      text-decoration: none;
+    }
+
+    .jump-link:hover,
+    .jump-link:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-subtle);
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 2.25rem;
+      scroll-margin-top: var(--sticky-offset);
+    }
+
+    .tab-panel > section:first-of-type {
       margin-top: 0;
     }
 
@@ -368,12 +381,14 @@
       padding-bottom: 0.4rem;
       border-bottom: 1px solid var(--border);
       letter-spacing: -0.01em;
+      scroll-margin-top: var(--sticky-offset);
     }
 
     h3 {
       font-size: 1.08rem;
       line-height: 1.35;
       margin: 1.5rem 0 0.55rem;
+      scroll-margin-top: var(--sticky-offset);
     }
 
     .anchor-link {
@@ -413,6 +428,12 @@
       border-radius: 4px;
     }
 
+    p code,
+    li code,
+    td code {
+      overflow-wrap: anywhere;
+    }
+
     .code-wrap {
       position: relative;
       margin: 0.75rem 0 1.1rem;
@@ -435,6 +456,7 @@
       padding: 0;
       font-size: inherit;
       border-radius: 0;
+      overflow-wrap: normal;
     }
 
     .copy-btn {
@@ -507,45 +529,111 @@
       margin-bottom: 0;
     }
 
-    .badge {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 0.1rem 0.4rem;
-      border-radius: 4px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-strong);
+    .panel-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 2.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .pager-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      font-size: 0.86rem;
+      font-weight: 500;
       color: var(--text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+    }
+
+    .pager-link:hover,
+    .pager-link:focus-visible {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-subtle);
+      text-decoration: none;
+    }
+
+    .pager-spacer {
+      flex: 1 1 auto;
     }
 
     .site-footer {
-      margin-top: 3rem;
-      padding-top: 1.25rem;
+      margin-top: 2.5rem;
+      padding-top: 1.15rem;
       border-top: 1px solid var(--border);
       font-size: 0.84rem;
       color: var(--text-muted);
     }
 
-    @media (max-width: 959px) {
-      .layout {
-        display: block;
+    @media (max-width: 640px) {
+      :root {
+        --sticky-offset: 6.4rem;
       }
 
-      .sidebar {
-        display: none;
+      .header-bar {
+        padding: 0.55rem 0.95rem;
       }
 
-      .mobile-nav {
-        display: block;
+      .brand-title {
+        font-size: 0.9rem;
+      }
+
+      .brand-sub {
+        font-size: 0.76rem;
+      }
+
+      .tablist {
+        padding: 0 0.25rem;
+      }
+
+      .tab {
+        padding: 0.56rem 0.7rem;
+        font-size: 0.84rem;
       }
 
       .content {
-        padding: 1.4rem 1.15rem 3rem;
+        padding: 1.25rem 0.95rem 2.75rem;
       }
 
-      .page-header h1 {
-        font-size: 1.6rem;
+      .overview-intro h1 {
+        font-size: 1.5rem;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media print {
+      .site-header,
+      .jump-strip,
+      .panel-pager,
+      .copy-btn,
+      .anchor-link {
+        display: none !important;
+      }
+
+      .js-enabled .tab-panel.is-hidden {
+        display: block !important;
+      }
+
+      .tab-panel + .tab-panel {
+        margin-top: 2rem !important;
+        padding-top: 1.5rem !important;
+        border-top: 1px solid #cbd5e1 !important;
+      }
+
+      .content {
+        max-width: none;
+        padding: 0;
       }
     }
   </style>
@@ -553,119 +641,60 @@
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <div class="mobile-nav">
-    <details>
-      <summary>Navigation — Ruqola Server Docs</summary>
-      <div class="mobile-nav-links">
-        <a href="#overview">Overview</a>
-        <a href="#hardware">Hardware</a>
-        <a href="#gpuq">GPU Queue</a>
-        <a href="#scratch">Scratch Storage</a>
-        <a href="#quota">Home Quota</a>
-        <a href="#environment">Environment</a>
-        <a href="#notifications">Notifications</a>
-        <a href="#troubleshooting">Troubleshooting</a>
+  <header class="site-header">
+    <div class="header-bar">
+      <a class="brand" href="#overview" data-tab-link="panel-overview">
+        <span class="brand-title">Ruqola Server Docs</span>
+        <span class="brand-sep" aria-hidden="true">·</span>
+        <span class="brand-sub">Mjölnir (wsserver1)</span>
+      </a>
+      <button type="button" class="theme-btn js-only" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+    </div>
+    <nav class="tab-bar" aria-label="Documentation sections">
+      <div class="tablist" role="tablist" aria-label="Documentation tabs">
+        <a class="tab" role="tab" id="tab-overview" href="#overview" aria-controls="panel-overview" aria-selected="true" tabindex="0" data-tab-link="panel-overview">Overview</a>
+        <a class="tab" role="tab" id="tab-gpuq" href="#gpuq" aria-controls="panel-gpuq" aria-selected="false" tabindex="-1" data-tab-link="panel-gpuq">GPU Queue</a>
+        <a class="tab" role="tab" id="tab-storage" href="#scratch" aria-controls="panel-storage" aria-selected="false" tabindex="-1" data-tab-link="panel-storage">Storage &amp; Quota</a>
+        <a class="tab" role="tab" id="tab-environment" href="#environment" aria-controls="panel-environment" aria-selected="false" tabindex="-1" data-tab-link="panel-environment">Environment</a>
+        <a class="tab" role="tab" id="tab-notifications" href="#notifications" aria-controls="panel-notifications" aria-selected="false" tabindex="-1" data-tab-link="panel-notifications">Notifications</a>
+        <a class="tab" role="tab" id="tab-troubleshooting" href="#troubleshooting" aria-controls="panel-troubleshooting" aria-selected="false" tabindex="-1" data-tab-link="panel-troubleshooting">Troubleshooting</a>
       </div>
-    </details>
-  </div>
+    </nav>
+  </header>
 
-  <div class="layout">
-    <aside class="sidebar" aria-label="Sidebar navigation">
-      <div class="brand">
-        <div>
-          <div class="brand-title">Ruqola Server Docs</div>
-          <div class="brand-sub">Mjölnir · wsserver1</div>
-        </div>
-        <button type="button" class="theme-btn js-only" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
-      </div>
-
-      <div class="nav-filter-wrap">
-        <label class="skip-link" for="nav-filter">Filter sections</label>
-        <input type="search" id="nav-filter" class="nav-filter" placeholder="Filter sections..." autocomplete="off">
-      </div>
-
-      <nav aria-label="Documentation sections">
-        <ul class="nav-list" id="nav-list">
-          <li class="nav-group">
-            <a class="nav-link" href="#overview">1. Overview &amp; Hardware</a>
-            <ul class="nav-sublist">
-              <li><a class="nav-sublink" href="#rules-summary">Rules at a Glance</a></li>
-              <li><a class="nav-sublink" href="#hardware">H200 NVL Specs</a></li>
-              <li><a class="nav-sublink" href="#hopper">The Hopper (NUS)</a></li>
-            </ul>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#gpuq">2. GPU Queue (gpuq)</a>
-            <ul class="nav-sublist">
-              <li><a class="nav-sublink" href="#gpuq-quickstart">Quick Start</a></li>
-              <li><a class="nav-sublink" href="#gpuq-commands">Commands</a></li>
-              <li><a class="nav-sublink" href="#gpuq-rules">Scheduling Rules</a></li>
-              <li><a class="nav-sublink" href="#gpuq-submit-options">Submit Options</a></li>
-              <li><a class="nav-sublink" href="#gpuq-sharing">Sharing Your Own GPU</a></li>
-              <li><a class="nav-sublink" href="#gpuq-modes">Attached, Detached &amp; Shell</a></li>
-              <li><a class="nav-sublink" href="#gpuq-json">JSON Output &amp; Sweeps</a></li>
-              <li><a class="nav-sublink" href="#gpuq-enforcement">Outside GPU Use</a></li>
-            </ul>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#scratch">3. Scratch Storage (/scratch)</a>
-            <ul class="nav-sublist">
-              <li><a class="nav-sublink" href="#scratch-policy">180-Day Policy</a></li>
-              <li><a class="nav-sublink" href="#scratch-layout">Directory Layout</a></li>
-              <li><a class="nav-sublink" href="#scratch-commands">Check &amp; Refresh Files</a></li>
-            </ul>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#quota">4. Home Directory Quota (~)</a>
-            <ul class="nav-sublist">
-              <li><a class="nav-sublink" href="#quota-limits">Limits &amp; Schedule</a></li>
-              <li><a class="nav-sublink" href="#quota-commands">Freeing Space</a></li>
-            </ul>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#environment">5. Environment &amp; Workflows</a>
-            <ul class="nav-sublist">
-              <li><a class="nav-sublink" href="#env-vars">Managed Environment</a></li>
-              <li><a class="nav-sublink" href="#env-python">venv / uv &amp; tmux</a></li>
-              <li><a class="nav-sublink" href="#env-workflows">Multi-GPU &amp; Jupyter</a></li>
-            </ul>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#notifications">6. Email Notifications</a>
-          </li>
-          <li class="nav-group">
-            <a class="nav-link" href="#troubleshooting">7. Troubleshooting</a>
-          </li>
-        </ul>
-      </nav>
-    </aside>
-
-    <main class="content" id="main">
-      <header class="page-header">
-        <h1>Ruqola Server Documentation</h1>
-        <p class="lead">Reference manual for lab members using <strong>Mjölnir</strong> (<code>wsserver1</code>, NTU) — GPU scheduling via <code>gpuq</code>, storage retention, disk quotas, and workflows.</p>
-        <div class="spec-strip">
-          <div class="spec-card">
-            <div class="spec-label">GPUs</div>
-            <div class="spec-value">4× NVIDIA H200 NVL</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">VRAM</div>
-            <div class="spec-value">140.4 GiB / card</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">CPU &amp; RAM</div>
-            <div class="spec-value">256 CPUs · 755 GiB</div>
-          </div>
-          <div class="spec-card">
-            <div class="spec-label">OS</div>
-            <div class="spec-value">Ubuntu 24.04 LTS</div>
-          </div>
-        </div>
-      </header>
-
+  <main class="content" id="main">
+    <div class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-default-hash="overview">
       <section id="overview">
-        <h2>1. Overview &amp; Hardware <a class="anchor-link" href="#overview" aria-label="Link to Overview">#</a></h2>
+        <div class="overview-intro">
+          <h1>Ruqola Server Documentation</h1>
+          <p class="lead">Reference manual for lab members using <strong>Mjölnir</strong> (<code>wsserver1</code>, NTU) — GPU scheduling via <code>gpuq</code>, storage retention, disk quotas, and workflows.</p>
+          <div class="spec-strip">
+            <div class="spec-card">
+              <div class="spec-label">GPUs</div>
+              <div class="spec-value">4× NVIDIA H200 NVL</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-label">VRAM</div>
+              <div class="spec-value">140.4 GiB / card</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-label">CPU &amp; RAM</div>
+              <div class="spec-value">256 CPUs · 755 GiB</div>
+            </div>
+            <div class="spec-card">
+              <div class="spec-label">OS</div>
+              <div class="spec-value">Ubuntu 24.04 LTS</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="jump-strip" aria-label="Overview subsections">
+          <span class="jump-label">On this tab</span>
+          <a class="jump-link" href="#rules-summary">Rules at a Glance</a>
+          <a class="jump-link" href="#hardware">H200 NVL Specs</a>
+          <a class="jump-link" href="#hopper">The Hopper (NUS)</a>
+        </nav>
+
         <p><strong>Mjölnir</strong> (hostname <code>wsserver1</code>, hosted at NTU) is the lab's shared GPU server for everyday experiments, prototyping, and single-node multi-GPU training. All GPU allocations are managed by <code>gpuq</code>.</p>
 
         <h3 id="rules-summary">Rules at a Glance <a class="anchor-link" href="#rules-summary" aria-label="Link to Rules at a Glance">#</a></h3>
@@ -753,8 +782,28 @@
         <p><strong>The Hopper</strong> is a separate multi-node HPC cluster (H100/H200) operated by NUS Research Computing using PBS Pro and Singularity/Apptainer containers. Use Hopper for very large or multi-node training runs that exceed Mjölnir's 4 cards; contact NUS Research Computing or the server administrator for access procedures.</p>
       </section>
 
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <span class="pager-spacer" aria-hidden="true"></span>
+        <a class="pager-link" href="#gpuq" data-tab-link="panel-gpuq">Next: GPU Queue →</a>
+      </nav>
+    </div>
+
+    <div class="tab-panel" id="panel-gpuq" role="tabpanel" aria-labelledby="tab-gpuq" data-default-hash="gpuq">
       <section id="gpuq">
-        <h2>2. GPU Queue (<code>gpuq</code>) <a class="anchor-link" href="#gpuq" aria-label="Link to GPU Queue">#</a></h2>
+        <h2>GPU Queue (<code>gpuq</code>) <a class="anchor-link" href="#gpuq" aria-label="Link to GPU Queue">#</a></h2>
+
+        <nav class="jump-strip" aria-label="GPU Queue subsections">
+          <span class="jump-label">On this tab</span>
+          <a class="jump-link" href="#gpuq-quickstart">Quick Start</a>
+          <a class="jump-link" href="#gpuq-commands">Commands</a>
+          <a class="jump-link" href="#gpuq-rules">Scheduling Rules</a>
+          <a class="jump-link" href="#gpuq-submit-options">Submit Options</a>
+          <a class="jump-link" href="#gpuq-sharing">Sharing Your Own GPU</a>
+          <a class="jump-link" href="#gpuq-modes">Modes &amp; Exit Codes</a>
+          <a class="jump-link" href="#gpuq-json">JSON &amp; Sweeps</a>
+          <a class="jump-link" href="#gpuq-enforcement">Outside GPU Use</a>
+        </nav>
+
         <p><code>gpuq</code> queues jobs, isolates each job inside its own confined transient systemd unit (<code>gpuq.slice</code>), and exposes only the GPU devices allocated to that job.</p>
 
         <h3 id="gpuq-quickstart">Quick Start <a class="anchor-link" href="#gpuq-quickstart" aria-label="Link to Quick Start">#</a></h3>
@@ -939,7 +988,7 @@ gpuq shell --devices 2                                 # interactive shell besid
           <li><strong>Attached (default):</strong> Streams stdin/stdout/stderr directly to your terminal and exits with the job's exit code (<code>128 + signal</code> if signalled, e.g., <code>143</code> for <code>SIGTERM</code>, <code>130</code> for <code>Ctrl-C</code>). If the terminal closes or SSH drops, the job is stopped — always wrap attached jobs in <code>tmux</code>. If <code>gpuqd</code> restarts, the client retries reconnecting for up to 100 s within the daemon's 120 s reattach window while the job keeps running.</li>
           <li><strong>Detached (<code>--detach</code>):</strong> Prints the job ID, writes output to <code>~/gpuq-logs/&lt;id&gt;.log</code>, and survives disconnecting from SSH. Follow progress with <code>tail -f ~/gpuq-logs/&lt;id&gt;.log</code>.</li>
           <li><strong>Interactive shell (<code>gpuq shell</code>):</strong> Requires a TTY (interactive terminal or <code>tmux</code>). Accepts <code>-g</code>, <code>-m</code>, <code>--devices</code>, and <code>--name</code>. Exiting the shell ends the job.</li>
-          <li><strong>History results &amp; command privacy:</strong> <code>gpuq history</code> reports <code>completed</code> (exit 0), <code>failed</code> (non-zero exit), <code>timed_out</code> (hit 48 h limit), <code>killed</code> (signal / <code>gpuq kill</code> / closed terminal), or <code>lost*</code> (synthetic record when a unit vanished without an exit receipt). For privacy, <code>gpuq status</code> and the public history ledger display a sanitized command summary (executable and script/module name only, omitting CLI flags and inline secrets).</li>
+          <li><strong>History results &amp; command privacy:</strong> <code>gpuq history</code> reports <code>completed</code> (exit 0), <code>failed</code> (non-zero exit), <code>timed_out</code> (hit 48 h limit), <code>killed</code> (signal / <code>gpuq kill</code> / closed terminal), or <code>lost*</code> (synthetic record when a unit vanished without an exit receipt). For privacy, <code>gpuq status</code> and the public history ledger display a sanitized command summary (executable and script/module name only, omitting CLI flags and inline secrets). Still, never pass tokens or secrets in CLI arguments — host process inspection (<code>ps</code>) remains able to display running process command lines.</li>
         </ul>
 
         <h3 id="gpuq-json">Machine-Readable JSON &amp; Polite Sweeps <a class="anchor-link" href="#gpuq-json" aria-label="Link to JSON Output and Sweeps">#</a></h3>
@@ -965,7 +1014,7 @@ for lr in 1e-4 3e-4 1e-3; do
   fi
 done</code></pre>
         </div>
-        <p>Because <code>--max-share</code> is checked atomically inside <code>gpuqd</code> when admitting the job, it avoids race conditions between checking <code>gpuq share</code> and submitting.</p>
+        <p>Because <code>--max-share</code> is checked atomically inside <code>gpuqd</code> when admitting the job, it avoids race conditions between checking <code>gpuq share</code> and submitting. Note that <code>gpuqd</code> enforces a queue cap of at most <strong>32</strong> active+queued jobs per user and <strong>128</strong> across the host; pace large sweeps accordingly.</p>
 
         <h3 id="gpuq-enforcement">GPU Use Outside <code>gpuq</code> <a class="anchor-link" href="#gpuq-enforcement" aria-label="Link to Outside GPU Use">#</a></h3>
         <div class="callout warn">
@@ -974,8 +1023,25 @@ done</code></pre>
         </div>
       </section>
 
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <a class="pager-link" href="#overview" data-tab-link="panel-overview">← Prev: Overview</a>
+        <a class="pager-link" href="#scratch" data-tab-link="panel-storage">Next: Storage &amp; Quota →</a>
+      </nav>
+    </div>
+
+    <div class="tab-panel" id="panel-storage" role="tabpanel" aria-labelledby="tab-storage" data-default-hash="scratch">
+      <nav class="jump-strip" aria-label="Storage and Quota subsections">
+        <span class="jump-label">On this tab</span>
+        <a class="jump-link" href="#scratch-policy">180-Day Scratch Policy</a>
+        <a class="jump-link" href="#scratch-layout">Directory Layout</a>
+        <a class="jump-link" href="#scratch-commands">Check &amp; Refresh</a>
+        <a class="jump-link" href="#quota">Home Quota (~)</a>
+        <a class="jump-link" href="#quota-limits">Quota Limits</a>
+        <a class="jump-link" href="#quota-commands">Freeing Space</a>
+      </nav>
+
       <section id="scratch">
-        <h2>3. Scratch Storage (<code>/scratch</code>) <a class="anchor-link" href="#scratch" aria-label="Link to Scratch Storage">#</a></h2>
+        <h2>Scratch Storage (<code>/scratch</code>) <a class="anchor-link" href="#scratch" aria-label="Link to Scratch Storage">#</a></h2>
         <p><code>/scratch</code> provides high-capacity shared disk space for datasets, checkpoints, and intermediate outputs. It is <strong>not backed up</strong> — keep copies of irreplaceable code, weights, and results off the server.</p>
 
         <h3 id="scratch-policy">180-Day Retention Policy <a class="anchor-link" href="#scratch-policy" aria-label="Link to 180-Day Policy">#</a></h3>
@@ -1057,14 +1123,14 @@ ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</co
       </section>
 
       <section id="quota">
-        <h2>4. Home Directory Quota (<code>~</code>) <a class="anchor-link" href="#quota" aria-label="Link to Home Directory Quota">#</a></h2>
+        <h2>Home Directory Quota (<code>~</code>) <a class="anchor-link" href="#quota" aria-label="Link to Home Directory Quota">#</a></h2>
         <p>Your home directory resides on the root filesystem (<code>/</code>) and is intended for source code, Python virtual environments (<code>~/venvs/</code>), scripts, and small configuration files.</p>
 
         <h3 id="quota-limits">Limits &amp; Daily Check <a class="anchor-link" href="#quota-limits" aria-label="Link to Quota Limits">#</a></h3>
         <ul>
           <li><strong>Soft limit:</strong> <strong>90 GiB</strong> (<code>90G</code>). Once exceeded, writes succeed temporarily during the grace period shown by <code>quota -s</code>; when grace expires, writes fail until usage drops below 90 GiB.</li>
           <li><strong>Hard limit:</strong> <strong>100 GiB</strong> (<code>100G</code>). Writes fail immediately at 100 GiB. File count (inodes) is not capped.</li>
-          <li><strong>Daily reminder check:</strong> Runs daily at <strong>08:00</strong> (+ up to 15 min jitter). Reminder emails are throttled to once every <strong>72 hours</strong> normally, and once every <strong>24 hours</strong> when remaining grace is under 24 hours.</li>
+          <li><strong>Daily reminder check:</strong> Runs daily at <strong>08:00</strong> (+ up to 15 min jitter). Reminder emails are throttled to once every <strong>72 hours</strong> normally, and once every <strong>20 hours</strong> when remaining grace is under 24 hours.</li>
         </ul>
 
         <h3 id="quota-commands">Checking &amp; Freeing Space <a class="anchor-link" href="#quota-commands" aria-label="Link to Freeing Space">#</a></h3>
@@ -1085,8 +1151,22 @@ pip cache purge</code></pre>
         </ul>
       </section>
 
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <a class="pager-link" href="#gpuq" data-tab-link="panel-gpuq">← Prev: GPU Queue</a>
+        <a class="pager-link" href="#environment" data-tab-link="panel-environment">Next: Environment →</a>
+      </nav>
+    </div>
+
+    <div class="tab-panel" id="panel-environment" role="tabpanel" aria-labelledby="tab-environment" data-default-hash="environment">
       <section id="environment">
-        <h2>5. Environment &amp; Workflows <a class="anchor-link" href="#environment" aria-label="Link to Environment and Workflows">#</a></h2>
+        <h2>Environment &amp; Workflows <a class="anchor-link" href="#environment" aria-label="Link to Environment and Workflows">#</a></h2>
+
+        <nav class="jump-strip" aria-label="Environment subsections">
+          <span class="jump-label">On this tab</span>
+          <a class="jump-link" href="#env-vars">Managed Environment</a>
+          <a class="jump-link" href="#env-python">venv / uv &amp; tmux</a>
+          <a class="jump-link" href="#env-workflows">Multi-GPU &amp; Jupyter</a>
+        </nav>
 
         <h3 id="env-vars">Managed Login Environment <a class="anchor-link" href="#env-vars" aria-label="Link to Managed Environment">#</a></h3>
         <p>Ruqola configures the following variables system-wide via <code>/etc/environment</code>:</p>
@@ -1215,8 +1295,15 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
         </div>
       </section>
 
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <a class="pager-link" href="#scratch" data-tab-link="panel-storage">← Prev: Storage &amp; Quota</a>
+        <a class="pager-link" href="#notifications" data-tab-link="panel-notifications">Next: Notifications →</a>
+      </nav>
+    </div>
+
+    <div class="tab-panel" id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" data-default-hash="notifications">
       <section id="notifications">
-        <h2>6. Email Notifications <a class="anchor-link" href="#notifications" aria-label="Link to Email Notifications">#</a></h2>
+        <h2>Email Notifications <a class="anchor-link" href="#notifications" aria-label="Link to Email Notifications">#</a></h2>
         <p>Operational emails are delivered to the email address registered on your server account. To update that address, contact the server administrator.</p>
         <div class="table-wrap">
           <table>
@@ -1271,15 +1358,22 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
               <tr>
                 <td>Quota</td>
                 <td>Home disk quota warning (daily check at 08:00)</td>
-                <td>Sent when <code>~</code> exceeds the 90 GiB soft limit (throttled every 72 h normally, every 24 h when grace &lt; 24 h). Free space below 90 GiB.</td>
+                <td>Sent when <code>~</code> exceeds the 90 GiB soft limit (throttled every 72 h normally, every 20 h when grace &lt; 24 h). Free space below 90 GiB.</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <a class="pager-link" href="#environment" data-tab-link="panel-environment">← Prev: Environment</a>
+        <a class="pager-link" href="#troubleshooting" data-tab-link="panel-troubleshooting">Next: Troubleshooting →</a>
+      </nav>
+    </div>
+
+    <div class="tab-panel" id="panel-troubleshooting" role="tabpanel" aria-labelledby="tab-troubleshooting" data-default-hash="troubleshooting">
       <section id="troubleshooting">
-        <h2>7. Troubleshooting <a class="anchor-link" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
+        <h2>Troubleshooting <a class="anchor-link" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
         <p>Start diagnosis with <code>gpuq status</code>, <code>gpuq history</code>, and (for queued jobs) <code>gpuq why &lt;id&gt;</code>.</p>
         <div class="table-wrap">
           <table>
@@ -1352,11 +1446,16 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
         <p><strong>Contacting the server administrator:</strong> include your username, job ID, exact command and error message, the relevant line from <code>gpuq history</code>, and current <code>gpuq status</code> / <code>nvidia-smi</code> output.</p>
       </section>
 
-      <footer class="site-footer">
-        Ruqola server documentation for Mjölnir (<code>wsserver1</code>) · Static HTML reference synced with Ruqola v2 policy.
-      </footer>
-    </main>
-  </div>
+      <nav class="panel-pager" aria-label="Tab navigation">
+        <a class="pager-link" href="#notifications" data-tab-link="panel-notifications">← Prev: Notifications</a>
+        <span class="pager-spacer" aria-hidden="true"></span>
+      </nav>
+    </div>
+
+    <footer class="site-footer">
+      Ruqola server documentation for Mjölnir (<code>wsserver1</code>) · Static HTML reference synced with Ruqola v2 policy.
+    </footer>
+  </main>
 
   <script>
     (function () {
@@ -1426,26 +1525,182 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
         pre.parentNode.appendChild(btn);
       });
 
-      var filterInput = document.getElementById("nav-filter");
-      var navGroups = document.querySelectorAll("#nav-list > .nav-group");
-      if (filterInput) {
-        filterInput.addEventListener("input", function () {
-          var q = filterInput.value.trim().toLowerCase();
-          navGroups.forEach(function (group) {
-            var topLink = group.querySelector(".nav-link");
-            var subItems = group.querySelectorAll(".nav-sublist > li");
-            var topMatch = !q || (topLink && topLink.textContent.toLowerCase().indexOf(q) !== -1);
-            var anySub = false;
-            subItems.forEach(function (li) {
-              var match = topMatch || li.textContent.toLowerCase().indexOf(q) !== -1;
-              li.classList.toggle("nav-hidden", !match);
-              if (match) {
-                anySub = true;
-              }
-            });
-            group.classList.toggle("nav-hidden", !topMatch && !anySub);
-          });
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+      var panelById = {};
+      var tabByPanelId = {};
+      panels.forEach(function (panel) {
+        panelById[panel.id] = panel;
+      });
+      tabs.forEach(function (tab) {
+        var panelId = tab.getAttribute("aria-controls");
+        if (panelId) {
+          tabByPanelId[panelId] = tab;
+        }
+      });
+
+      var defaultPanelId = panels.length ? panels[0].id : "";
+      var prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function setHash(hashId) {
+        if (!hashId) {
+          return;
+        }
+        var targetHash = "#" + hashId;
+        if (window.location.hash === targetHash) {
+          return;
+        }
+        try {
+          window.history.pushState(null, "", targetHash);
+        } catch (_err) {
+          window.location.hash = targetHash;
+        }
+      }
+
+      function activatePanel(panelId, opts) {
+        var options = opts || {};
+        var chosenId = panelById[panelId] ? panelId : defaultPanelId;
+        panels.forEach(function (panel) {
+          var active = panel.id === chosenId;
+          panel.classList.toggle("is-hidden", !active);
+          panel.setAttribute("aria-hidden", active ? "false" : "true");
         });
+        tabs.forEach(function (tab) {
+          var active = tab.getAttribute("aria-controls") === chosenId;
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+          tab.setAttribute("tabindex", active ? "0" : "-1");
+          if (active && options.revealTab && tab.scrollIntoView) {
+            tab.scrollIntoView({ inline: "nearest", block: "nearest" });
+          }
+          if (active && options.focusTab) {
+            tab.focus();
+          }
+        });
+        return chosenId;
+      }
+
+      function switchToPanel(panelId, opts) {
+        var options = opts || {};
+        var chosenId = activatePanel(panelId, {
+          revealTab: true,
+          focusTab: Boolean(options.focusTab),
+        });
+        var panel = panelById[chosenId];
+        if (options.updateHash && panel) {
+          setHash(panel.getAttribute("data-default-hash") || "");
+        }
+        if (options.scrollTop) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+      }
+
+      function navigateToAnchor(rawHash, opts) {
+        var options = opts || {};
+        var id = rawHash ? rawHash.replace(/^#/, "") : "";
+        if (!id) {
+          activatePanel(defaultPanelId, { revealTab: false });
+          return;
+        }
+        try {
+          id = decodeURIComponent(id);
+        } catch (_err) {
+          /* keep raw id */
+        }
+        var target = document.getElementById(id);
+        if (!target) {
+          activatePanel(defaultPanelId, { revealTab: false });
+          return;
+        }
+        var owningPanel = target.closest('[role="tabpanel"]');
+        if (!owningPanel) {
+          return;
+        }
+        activatePanel(owningPanel.id, { revealTab: true });
+        if (options.updateHash) {
+          setHash(id);
+        }
+        var defaultHash = owningPanel.getAttribute("data-default-hash");
+        if (id === defaultHash || target === owningPanel) {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        } else if (target.scrollIntoView) {
+          target.scrollIntoView({
+            behavior: options.smooth && !prefersReducedMotion ? "smooth" : "auto",
+            block: "start",
+          });
+        }
+      }
+
+      document.addEventListener("click", function (ev) {
+        var link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+        if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) {
+          return;
+        }
+        var href = link.getAttribute("href");
+        if (!href || href === "#" || href === "#main") {
+          return;
+        }
+        var tabPanelId = link.getAttribute("data-tab-link");
+        if (tabPanelId && panelById[tabPanelId]) {
+          ev.preventDefault();
+          switchToPanel(tabPanelId, { updateHash: true, scrollTop: true });
+          return;
+        }
+        var targetId = href.slice(1);
+        var target = document.getElementById(targetId);
+        if (target && target.closest('[role="tabpanel"]')) {
+          ev.preventDefault();
+          navigateToAnchor(href, { updateHash: true, smooth: true });
+        }
+      });
+
+      var tablist = document.querySelector('[role="tablist"]');
+      if (tablist) {
+        tablist.addEventListener("keydown", function (ev) {
+          var current = document.activeElement;
+          var idx = tabs.indexOf(current);
+          if (idx === -1) {
+            return;
+          }
+          var nextIdx = -1;
+          if (ev.key === "ArrowRight") {
+            nextIdx = (idx + 1) % tabs.length;
+          } else if (ev.key === "ArrowLeft") {
+            nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          } else if (ev.key === "Home") {
+            nextIdx = 0;
+          } else if (ev.key === "End") {
+            nextIdx = tabs.length - 1;
+          } else if (ev.key === " ") {
+            ev.preventDefault();
+            var selfPanel = current.getAttribute("aria-controls");
+            if (selfPanel) {
+              switchToPanel(selfPanel, { updateHash: true, scrollTop: true, focusTab: true });
+            }
+            return;
+          }
+          if (nextIdx !== -1) {
+            ev.preventDefault();
+            var nextPanel = tabs[nextIdx].getAttribute("aria-controls");
+            if (nextPanel) {
+              switchToPanel(nextPanel, { updateHash: true, scrollTop: true, focusTab: true });
+            }
+          }
+        });
+      }
+
+      window.addEventListener("hashchange", function () {
+        navigateToAnchor(window.location.hash, { updateHash: false, smooth: false });
+      });
+
+      window.addEventListener("popstate", function () {
+        navigateToAnchor(window.location.hash, { updateHash: false, smooth: false });
+      });
+
+      if (window.location.hash) {
+        navigateToAnchor(window.location.hash, { updateHash: false, smooth: false });
+      } else {
+        activatePanel(defaultPanelId, { revealTab: false });
       }
     })();
   </script>

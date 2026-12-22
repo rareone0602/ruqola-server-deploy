@@ -54,6 +54,11 @@ class _DocsHTMLInspector(HTMLParser):
         self.style_blocks: list[str] = []
         self.title_parts: list[str] = []
         self.text_parts: list[str] = []
+        self.tablists: list[dict[str, str]] = []
+        self.tabs: list[dict[str, str]] = []
+        self.tabpanels: list[dict[str, str]] = []
+        self.panel_element_ids: dict[str, set[str]] = {}
+        self._active_panel: tuple[int, str] | None = None
         self._in_title = False
         self._in_style = False
         self._in_script = False
@@ -62,8 +67,21 @@ class _DocsHTMLInspector(HTMLParser):
         attr_map = {k.lower(): (v or "") for k, v in attrs}
         if tag not in _VOID_TAGS:
             self.stack.append(tag)
+        role = attr_map.get("role", "")
+        if role == "tablist":
+            self.tablists.append(attr_map)
+        elif role == "tab":
+            self.tabs.append(attr_map)
+        elif role == "tabpanel":
+            self.tabpanels.append(attr_map)
+            panel_id = attr_map.get("id", "")
+            self.panel_element_ids[panel_id] = set()
+            if tag not in _VOID_TAGS:
+                self._active_panel = (len(self.stack), panel_id)
         if elem_id := attr_map.get("id"):
             self.ids.append(elem_id)
+            if self._active_panel is not None:
+                self.panel_element_ids[self._active_panel[1]].add(elem_id)
         if tag == "a":
             href = attr_map.get("href", "")
             if href.startswith("#") and len(href) > 1:
@@ -95,6 +113,8 @@ class _DocsHTMLInspector(HTMLParser):
         if self.stack[-1] != tag:
             self.tag_errors.append(f"mismatched </{tag}> while <{self.stack[-1]}> is open")
             return
+        if self._active_panel is not None and len(self.stack) == self._active_panel[0]:
+            self._active_panel = None
         self.stack.pop()
 
     def handle_data(self, data: str) -> None:
@@ -148,6 +168,70 @@ def test_docs_pages_files_exist_and_parse_cleanly() -> None:
 
     broken_links = sorted(set(inspector.fragment_links) - id_set)
     assert not broken_links, f"Broken internal anchor links: {broken_links}"
+
+
+def test_docs_html_has_accessible_tabbed_layout() -> None:
+    _, inspector = _parse_index()
+
+    assert len(inspector.tablists) == 1, f"Expected 1 tablist, got {len(inspector.tablists)}"
+    assert len(inspector.tabs) == 6, f"Expected 6 tabs, got {len(inspector.tabs)}"
+    assert len(inspector.tabpanels) == 6, f"Expected 6 tabpanels, got {len(inspector.tabpanels)}"
+
+    panel_by_id = {p.get("id", ""): p for p in inspector.tabpanels}
+    assert "" not in panel_by_id, "Every tabpanel must have an id"
+
+    selected_tabs = [t for t in inspector.tabs if t.get("aria-selected") == "true"]
+    assert len(selected_tabs) == 1, f"Expected 1 initially selected tab, got {len(selected_tabs)}"
+
+    seen_controls: set[str] = set()
+    for tab in inspector.tabs:
+        tab_id = tab.get("id", "")
+        controls = tab.get("aria-controls", "")
+        href = tab.get("href", "")
+        assert tab_id, f"Tab missing id: {tab}"
+        assert controls in panel_by_id, f"Tab {tab_id!r} aria-controls missing panel {controls!r}"
+        assert panel_by_id[controls].get("aria-labelledby") == tab_id, (
+            f"Panel {controls!r} aria-labelledby must match tab {tab_id!r}"
+        )
+        assert tab.get("aria-selected") in {"true", "false"}
+        assert href.startswith("#"), f"Tab {tab_id!r} missing hash href"
+        assert len(href) > 1, f"Tab {tab_id!r} has empty hash href"
+        seen_controls.add(controls)
+
+    assert seen_controls == set(panel_by_id)
+
+    expected_panel_sections = {
+        "panel-overview": {"overview", "rules-summary", "hardware", "hopper"},
+        "panel-gpuq": {
+            "gpuq",
+            "gpuq-quickstart",
+            "gpuq-commands",
+            "gpuq-rules",
+            "gpuq-submit-options",
+            "gpuq-sharing",
+            "gpuq-modes",
+            "gpuq-json",
+            "gpuq-enforcement",
+        },
+        "panel-storage": {
+            "scratch",
+            "scratch-policy",
+            "scratch-layout",
+            "scratch-commands",
+            "quota",
+            "quota-limits",
+            "quota-commands",
+        },
+        "panel-environment": {"environment", "env-vars", "env-python", "env-workflows"},
+        "panel-notifications": {"notifications"},
+        "panel-troubleshooting": {"troubleshooting"},
+    }
+    assert set(expected_panel_sections) == set(panel_by_id)
+    for panel_id, required_ids in expected_panel_sections.items():
+        actual_ids = inspector.panel_element_ids[panel_id]
+        assert required_ids <= actual_ids, (
+            f"Panel {panel_id!r} missing expected section ids: {required_ids - actual_ids}"
+        )
 
 
 def test_docs_html_has_zero_external_cdn_dependencies() -> None:

@@ -147,6 +147,9 @@ def test_admin_state_wal_permissions_persistence_and_readonly(tmp_path: Path) ->
         assert st.last_scratch_warn_ok() is None
         st.record_scratch_warn_ok(500.0)
         assert st.last_scratch_warn_ok() == 500.0
+        st.clear_scratch_warn_ok()
+        assert st.last_scratch_warn_ok() is None
+        st.record_scratch_warn_ok(500.0)
         st.record_disk_alert("/", 800.0, True)
         assert st.last_disk_alert("/") == (800.0, True)
 
@@ -312,6 +315,118 @@ def test_add_users_from_csv_validation_permissions_and_list_users(
     del_csv = tmp_path / "del.csv"
     del_csv.write_text("username\nbob\ncarol\n", encoding="utf-8")
     assert read_delete_csv(del_csv) == ["bob", "carol"]
+
+
+def test_add_user_clears_scratch_warn_ok_preserves_dir_uids_and_streams_csv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _patch_accounts(monkeypatch, [_pw("root", 0, 0), _pw("admin", 1000, 1000)])
+    root = tmp_path / "root"
+    alice_scratch = root / "scratch/users/alice"
+    bob_scratch = root / "scratch/users/bob"
+    carol_scratch = root / "scratch/users/carol"
+    carol_home = root / "home/carol"
+    erin_scratch = root / "scratch/users/erin"
+    for d in (alice_scratch, bob_scratch, carol_scratch, carol_home, erin_scratch):
+        d.mkdir(parents=True)
+    (root / "scratch/users/linkdir").symlink_to(bob_scratch)
+
+    uid_by_path = {
+        str(alice_scratch): 1050,
+        str(bob_scratch): 1002,
+        str(carol_scratch): 1060,
+        str(carol_home): 1061,
+        str(erin_scratch): 1001,
+    }
+    real_lstat = os.lstat
+
+    class _UidStat:
+        def __init__(self, inner: os.stat_result, uid: int) -> None:
+            self._inner = inner
+            self.st_uid = uid
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._inner, name)
+
+    def _fake_lstat(path: object) -> object:
+        st = real_lstat(path)  # type: ignore[arg-type]
+        if (uid := uid_by_path.get(os.fspath(path))) is not None:  # type: ignore[arg-type]
+            return _UidStat(st, uid)
+        return st
+
+    monkeypatch.setattr(users.os, "lstat", _fake_lstat)
+
+    with AdminState(tmp_path / "state") as st:
+        st.retire_uid(1001, "former")
+        st.record_scratch_warn_ok(12345.0)
+
+        # Dry run must preserve last_warn_ok_ts while showing the reused UID.
+        dry_uid, _ = add_user(
+            UserAddSpec("alice", "Alice", "alice@example.com"),
+            host=_FakeHost(), state=st, mailer=_FakeMailer(), dry_run=True, root=root,
+        )
+        assert dry_uid == 1050
+        assert st.last_scratch_warn_ok() == 12345.0
+
+        # New user without existing dir skips bob's existing scratch UID (1002) and retired 1001.
+        dave_uid, _ = add_user(
+            UserAddSpec("dave", "Dave", "dave@example.com"),
+            host=_FakeHost(), state=st, mailer=_FakeMailer(), root=root,
+        )
+        assert dave_uid == 1003
+        assert st.last_scratch_warn_ok() is None
+
+        # Existing /scratch/users/alice UID (1050) is reused.
+        st.record_scratch_warn_ok(99999.0)
+        alice_uid, _ = add_user(
+            UserAddSpec("alice", "Alice", "alice@example.com"),
+            host=_FakeHost(), state=st, mailer=_FakeMailer(), root=root,
+        )
+        assert alice_uid == 1050
+        assert st.last_scratch_warn_ok() is None
+
+        # Conflicting UIDs between /scratch/users/carol and /home/carol fail clearly.
+        with pytest.raises(UserAdminError, match="Conflicting existing directory UIDs"):
+            add_user(
+                UserAddSpec("carol", "Carol", "carol@example.com"),
+                host=_FakeHost(), state=st, mailer=_FakeMailer(), root=root,
+            )
+
+        # Existing dir with retired UID (1001) is not reused.
+        erin_uid, _ = add_user(
+            UserAddSpec("erin", "Erin", "erin@example.com"),
+            host=_FakeHost(), state=st, mailer=_FakeMailer(), root=root,
+        )
+        assert erin_uid != 1001
+
+        # CSV batch invokes on_created immediately before a subsequent row fails.
+        batch_csv = tmp_path / "batch.csv"
+        batch_csv.write_text(
+            "username,fullname,email\n"
+            "frank,Frank,frank@example.com\n"
+            "grace,Grace,grace@example.com\n",
+            encoding="utf-8",
+        )
+        streamed: list[tuple[str, int, str | None]] = []
+
+        def _fail_grace(cmd: list[str], _s: str | None) -> CommandResult:
+            if cmd[0] == "useradd" and cmd[-1] == "grace":
+                return CommandResult(1, "", "simulated useradd failure")
+            return CommandResult(0, "", "")
+
+        with pytest.raises(UserAdminError, match="create account 'grace'"):
+            add_users_from_csv(
+                batch_csv,
+                host=_FakeHost(_fail_grace),
+                state=st,
+                mailer=_FakeMailer(),
+                root=root,
+                check_csv_permissions=False,
+                on_created=lambda u, uid, pw: streamed.append((u, uid, pw)),
+            )
+        assert len(streamed) == 1
+        assert streamed[0][0] == "frank"
+        assert streamed[0][2] is not None
 
 
 def test_delete_users_order_drain_backup_retirement_and_guards(

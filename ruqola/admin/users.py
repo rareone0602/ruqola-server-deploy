@@ -78,7 +78,7 @@ def add_user(
 ) -> tuple[int, str | None]:
     """Create a human user account, directories, and disk quota, returning (uid, password)."""
     _, uid, pw = _provision_specs(
-        [spec], host, state, mailer, mail_password, dry_run, root, None, mail_failures
+        [spec], host, state, mailer, mail_password, dry_run, root, None, mail_failures, None
     )[0]
     return (uid, pw)
 
@@ -96,11 +96,13 @@ def add_users_from_csv(
     expected_csv_uid: int | None = 0,
     generated_users: set[str] | None = None,
     mail_failures: list[str] | None = None,
+    on_created: Callable[[str, int, str | None], None] | None = None,
 ) -> list[tuple[str, int, str | None]]:
     """Create multiple user accounts from a validated CSV batch file."""
     specs = _parse_add_csv(csv_path, check_csv_permissions, expected_csv_uid)
     return _provision_specs(
-        specs, host, state, mailer, mail_password, dry_run, root, generated_users, mail_failures
+        specs, host, state, mailer, mail_password, dry_run, root, generated_users, mail_failures,
+        on_created,
     )
 
 
@@ -290,6 +292,7 @@ def _provision_specs(
     specs: Sequence[UserAddSpec], host: HostOps | None, state: AdminState | None,
     mailer: MailSender | None, mail_password: bool, dry_run: bool, root: Path | None,
     generated_users: set[str] | None, mail_failures: list[str] | None,
+    on_created: Callable[[str, int, str | None], None] | None,
 ) -> list[tuple[str, int, str | None]]:
     seen: set[str] = set()
     validated: list[tuple[str, str, str, str | None, str | None]] = []
@@ -328,6 +331,8 @@ def _provision_specs(
                 )
                 reserved.add(uid)
                 results.append((username, uid, pw))
+                if on_created is not None:
+                    on_created(username, uid, pw)
     except UserAdminError:
         raise
     except (SysOpsError, MailError, sqlite3.Error, OSError) as exc:
@@ -335,15 +340,49 @@ def _provision_specs(
     return results
 
 
+def _scan_dir_uids(username: str, root: Path | None) -> tuple[set[int], int | None]:
+    other_uids: set[int] = set()
+    own_uids: set[int] = set()
+    for base in (PATHS.scratch_users_base, PATHS.home_base):
+        parent = _under_root(base, root)
+        if parent.is_symlink() or not parent.is_dir():
+            continue
+        with os.scandir(parent) as it:
+            for entry in it:
+                try:
+                    st = os.lstat(entry.path)
+                except FileNotFoundError:
+                    continue
+                in_range = USERS.uid_min <= st.st_uid <= USERS.uid_max
+                if not stat.S_ISDIR(st.st_mode) or not in_range:
+                    continue
+                (own_uids if entry.name == username else other_uids).add(st.st_uid)
+    if len(own_uids) > 1:
+        raise UserAdminError(
+            f"Conflicting existing directory UIDs for {username!r}: {sorted(own_uids)}"
+        )
+    return (other_uids, next(iter(own_uids), None))
+
+
+def _allocate_uid(
+    username: str, state: AdminState, root: Path | None, reserved: set[int]
+) -> int:
+    other_uids, own_uid = _scan_dir_uids(username, root)
+    used = {e.pw_uid for e in pwd.getpwall()} | state.retired_uids() | reserved | other_uids
+    if own_uid is not None and own_uid not in used:
+        return own_uid
+    uid = next((c for c in range(USERS.uid_min, USERS.uid_max + 1) if c not in used), None)
+    if uid is None:
+        raise UserAdminError("No free UID available in configured user range")
+    return uid
+
+
 def _add_one(
     username: str, fullname: str, email: str, password: str | None, ssh_key: str | None,
     host: HostOps, state: AdminState, mailer: MailSender | None, mail_password: bool,
     dry_run: bool, root: Path | None, reserved: set[int], mail_failures: list[str] | None,
 ) -> tuple[int, str | None]:
-    used = {e.pw_uid for e in pwd.getpwall()} | state.retired_uids() | reserved
-    uid = next((c for c in range(USERS.uid_min, USERS.uid_max + 1) if c not in used), None)
-    if uid is None:
-        raise UserAdminError("No free UID available in configured user range")
+    uid = _allocate_uid(username, state, root, reserved)
     pw_used = secrets.token_urlsafe(18) if password is None and ssh_key is None else password
     if dry_run:
         return (uid, pw_used)
@@ -356,6 +395,7 @@ def _add_one(
         ],
         f"create account {username!r}",
     )
+    state.clear_scratch_warn_ok()
 
     home_dir = _under_root(PATHS.home_base / username, root)
     scratch_dir = _under_root(PATHS.scratch_users_base / username, root)

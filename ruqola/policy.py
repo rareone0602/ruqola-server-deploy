@@ -30,6 +30,7 @@ class HostPaths:
     sbin_admin: Path = Path("/usr/local/sbin/ruqola-admin")
     systemd_dir: Path = Path("/etc/systemd/system")
     tmpfiles_conf: Path = Path("/etc/tmpfiles.d/ruqola.conf")
+    needrestart_conf: Path = Path("/etc/needrestart/conf.d/ruqola.conf")
     etc_environment: Path = Path("/etc/environment")
     profile_d_ruqola: Path = Path("/etc/profile.d/ruqola.sh")
     scratch_readme: Path = Path("/scratch/README.txt")
@@ -72,7 +73,7 @@ class QuotaPolicy:
     hard_limit: str = "100G"
     normal_cooldown_hours: int = 72
     urgent_grace_hours: int = 24
-    urgent_cooldown_hours: int = 24
+    urgent_cooldown_hours: int = 20
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,7 @@ class DiskAlertPolicy:
     mounts: tuple[str, ...] = ("/", "/scratch")
     warn_percent: int = 90
     urgent_percent: int = 95
-    normal_cooldown_hours: int = 24
+    normal_cooldown_hours: int = 20
     urgent_cooldown_hours: int = 6
 
 

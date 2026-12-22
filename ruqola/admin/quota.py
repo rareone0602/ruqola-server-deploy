@@ -82,21 +82,25 @@ def check_quotas(
     )
     try:
         with file_lock(effective_lock), ExitStack() as stack:
+            active_mailer: MailSender = mailer or Mailer.from_path(dry_run=dry_run)
+            disk_alerts = disk_failed = 0
+            active_state: AdminState | None = None
+            if active_mailer.enabled:
+                active_state = state or stack.enter_context(AdminState(read_only=dry_run))
+                disk_alerts, disk_failed = _check_disk_usage(
+                    active_host, active_state, active_mailer, dry_run, current_ts
+                )
             rows = _query_quotas_at(active_host, mount_point=QUOTA.mount_point, now=current_ts)
             over_rows = [row for row in rows if row.over_soft]
-            active_mailer: MailSender = mailer or Mailer.from_path(dry_run=dry_run)
             if not active_mailer.enabled:
                 LOGGER.warning(
                     "Mail delivery is disabled; skipping quota notices for %d over-soft user(s)",
                     len(over_rows),
                 )
                 return QuotaCheckSummary(len(rows), len(over_rows), 0, 0, 0, True, 0, 0)
-            active_state = state or stack.enter_context(AdminState(read_only=dry_run))
+            assert active_state is not None
             summary = _process_over_soft_rows(
                 len(rows), over_rows, active_state, active_mailer, dry_run, current_ts
-            )
-            disk_alerts, disk_failed = _check_disk_usage(
-                active_host, active_state, active_mailer, dry_run, current_ts
             )
             return QuotaCheckSummary(
                 summary.checked,
@@ -256,9 +260,10 @@ def _check_disk_usage(
             LOGGER.warning("Disk usage check failed for %s: %s", mount_str, exc)
             failed += 1
             continue
-        if total <= 0:
+        denom = used + free
+        if denom <= 0:
             continue
-        pct = (used / total) * 100.0
+        pct = (used / denom) * 100.0
         if pct < DISK_ALERT.warn_percent:
             continue
         urgent = pct >= DISK_ALERT.urgent_percent

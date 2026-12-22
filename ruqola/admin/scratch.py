@@ -34,6 +34,7 @@ _DAY_S = 86400
 _KEEP_S = SCRATCH.days_to_keep * _DAY_S
 _NOTIFY_S = SCRATCH.days_to_notify * _DAY_S
 _GAP_S = SCRATCH.warn_gap_days * _DAY_S
+_MIN_LEAD_S = max(1, SCRATCH.min_warning_lead_hours - 4) * 3600
 _HEADER = "timestamp\tkind\towner\tsize_bytes\tatime\tctime\tpath\n"
 _WarnHeap = list[tuple[float, str]]
 
@@ -74,7 +75,14 @@ def _uid_to_user(uid: int) -> str:
 
 
 def _esc(s: str) -> str:
-    return s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
+    return (
+        s.replace("\\", "\\\\")
+        .replace("\t", "\\t")
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+        .encode("utf-8", "backslashreplace")
+        .decode("utf-8")
+    )
 
 
 def _utc(ts: float) -> str:
@@ -168,7 +176,13 @@ class _Cleaner:
         self._uids: dict[int, str] = {}
         self._emails: dict[str, str | None] = {}
         last_ok = state.last_scratch_warn_ok()
-        self.warn_only = degraded or last_ok is None or now < last_ok or (now - last_ok) > _GAP_S
+        self.warn_only = (
+            degraded
+            or last_ok is None
+            or now < last_ok
+            or (now - last_ok) < _MIN_LEAD_S
+            or (now - last_ok) > _GAP_S
+        )
         self.warns: dict[str, tuple[int, float, _WarnHeap]] = {}
         self.deleted_by: dict[str, tuple[int, int, list[tuple[str, int]]]] = {}
         self.blocked: set[str] = set()

@@ -228,14 +228,14 @@ def _emit_user(
     u: str, uid: int, pw: str | None, *, gen: bool, mail_pw: bool, failed: bool, dry: bool
 ) -> None:
     show = not dry and pw is not None and gen and (not mail_pw or failed)
-    print(f"{u}\tuid={uid}\tpassword={pw}" if show else f"{u}\tuid={uid}")
+    print(f"{u}\tuid={uid}\tpassword={pw}" if show else f"{u}\tuid={uid}", flush=True)
     if mail_pw and failed:
         note = (
             "generated password printed above."
             if show
             else "deliver supplied password out-of-band."
         )
-        print(f"Warning: welcome email failed for {u}; {note}", file=sys.stderr)
+        print(f"Warning: welcome email failed for {u}; {note}", file=sys.stderr, flush=True)
 
 
 def cmd_user_add(args: argparse.Namespace) -> int:
@@ -249,15 +249,17 @@ def cmd_user_add(args: argparse.Namespace) -> int:
             return 2
         gen_set: set[str] = set()
         fails: list[str] = []
-        created = users.add_users_from_csv(
-            args.csv, mail_password=args.mail_password, dry_run=args.dry_run,
-            generated_users=gen_set, mail_failures=fails,
-        )
-        for u, uid, pw in created:
+
+        def _on_created(u: str, uid: int, pw: str | None) -> None:
             _emit_user(
                 u, uid, pw, gen=u in gen_set, mail_pw=args.mail_password,
                 failed=u in fails, dry=args.dry_run,
             )
+
+        users.add_users_from_csv(
+            args.csv, mail_password=args.mail_password, dry_run=args.dry_run,
+            generated_users=gen_set, mail_failures=fails, on_created=_on_created,
+        )
         return 0
     if not args.fullname or not args.email:
         print("Refused --single without --fullname and --email", file=sys.stderr)

@@ -156,8 +156,16 @@ def render_tmpfiles_conf() -> str:
     )
 
 
+def render_needrestart_conf() -> str:
+    """Render /etc/needrestart/conf.d/ruqola.conf to exempt running gpuq job units."""
+    return (
+        "# Managed by Ruqola. Do not edit manually.\n"
+        "$nrconf{override_rc}{qr(^gpuq-job-)} = 0;\n"
+    )
+
+
 def render_gpuqd_service() -> str:
-    """Render gpuqd.service with isolated launcher, private state, and hidepid=2 ptrace support."""
+    """Render gpuqd.service with isolated launcher, private state, and nvidia-uvm preload."""
     return (
         "[Unit]\n"
         "Description=Ruqola GPU queue daemon (gpuqd)\n"
@@ -165,6 +173,7 @@ def render_gpuqd_service() -> str:
         "\n"
         "[Service]\n"
         "Type=simple\n"
+        "ExecStartPre=-+/usr/bin/nvidia-modprobe -c 0 -u\n"
         f"ExecStart={PATHS.current_link}/bin/gpuqd\n"
         f"LimitNOFILE={GPUQ.daemon_limit_nofile}\n"
         "Restart=always\n"

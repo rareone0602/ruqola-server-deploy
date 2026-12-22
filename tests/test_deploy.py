@@ -21,7 +21,7 @@ from ruqola.deploy import (
     run_doctor,
 )
 from ruqola.policy import MANAGED_SYSTEMD_UNITS, PATHS
-from ruqola.render import render_profile_d_ruqola
+from ruqola.render import render_needrestart_conf, render_profile_d_ruqola
 from ruqola.sysops import CommandResult, file_lock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -153,6 +153,11 @@ def test_plan_diff_apply_and_idempotency(tmp_path: Path) -> None:
     assert profile_file.is_file()
     assert stat.S_IMODE(profile_file.stat().st_mode) == 0o644
     assert profile_file.read_text(encoding="utf-8") == render_profile_d_ruqola()
+
+    needrestart_file = root / "etc" / "needrestart" / "conf.d" / "ruqola.conf"
+    assert needrestart_file.is_file()
+    assert stat.S_IMODE(needrestart_file.stat().st_mode) == 0o644
+    assert needrestart_file.read_text(encoding="utf-8") == render_needrestart_conf()
 
     assert os.readlink(root / "opt/ruqola/current") == "releases/2.0.0-test1"
     assert (root / "opt/ruqola/releases/2.0.0-test1/RELEASE_ID").read_text(encoding="utf-8") == (
@@ -365,6 +370,9 @@ def test_run_doctor_checks_all_invariants(
     root = tmp_path / "root"
     root.mkdir()
     _seed_sysctls(root)
+    uvm_dev = root / "dev" / "nvidia-uvm"
+    uvm_dev.parent.mkdir(parents=True, exist_ok=True)
+    uvm_dev.write_text("", encoding="utf-8")
     apply_deploy(
         source_root=src,
         dest_root=root,
@@ -409,6 +417,7 @@ def test_run_doctor_checks_all_invariants(
     assert seen_reqs == [{"op": "status"}]
     assert by_name["retired_host_files"].ok is True
     assert by_name["scratch_mount"].ok is True
+    assert by_name["nvidia_uvm"].ok is True
 
     # Doctor must fail gpuqd_socket when driver is False or daemon reports an error.
     for bad_reply in (
@@ -441,6 +450,7 @@ def test_run_doctor_checks_all_invariants(
     smtp.chmod(0o644)
     (root / "usr/local/bin").mkdir(parents=True, exist_ok=True)
     (root / "usr/local/bin/scratch-cleanup.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    uvm_dev.unlink()
     mounts.write_text("/dev/md0 /scratch ext4 rw,noatime 0 0\n", encoding="utf-8")
 
     def _unhealthy(cmd: list[str]) -> CommandResult:
@@ -465,6 +475,7 @@ def test_run_doctor_checks_all_invariants(
     assert bad["retired_host_files"].ok is False
     assert bad["scratch_mount"].ok is False
     assert bad["home_quota"].ok is False
+    assert bad["nvidia_uvm"].ok is False
 
 
 def test_build_bundle_deterministic_and_extractable_without_git(tmp_path: Path) -> None:

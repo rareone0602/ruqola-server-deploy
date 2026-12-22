@@ -197,3 +197,10 @@ class AdminState:
                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                 (_LAST_WARN_OK_KEY, str(float(ts))),
             )
+
+    def clear_scratch_warn_ok(self) -> None:
+        """Delete the recorded scratch warning timestamp so the next run is warn-only."""
+        conn = self._conn_for(write=True)
+        assert conn is not None
+        with conn:
+            conn.execute("DELETE FROM cleanup_meta WHERE key = ?", (_LAST_WARN_OK_KEY,))

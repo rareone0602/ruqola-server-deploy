@@ -206,7 +206,7 @@ def test_check_quotas_handles_disabled_mailer_without_crashing_or_mutating_state
     assert "Mail delivery is disabled" in caplog.text
 
 
-def test_check_quotas_enforces_72h_normal_and_24h_urgent_cooldowns(
+def test_check_quotas_enforces_72h_normal_and_20h_urgent_cooldowns(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(quota, "email_for_user", lambda u: f"{u}@example.com")
@@ -232,30 +232,30 @@ def test_check_quotas_enforces_72h_normal_and_24h_urgent_cooldowns(
         assert "URGENT" not in mailer.sent[0][1]
         assert "URGENT" in mailer.sent[1][1]
 
-        # 23h later: both throttled.
+        # 19h later: both throttled.
         second = check_quotas(
             host=_quota_host(csv_body),
             state=state,
             mailer=mailer,
-            now=base_ts + 23 * 3600,
+            now=base_ts + 19 * 3600,
             lock_path=lock,
         )
         assert second.notified == 0
         assert second.throttled == 2
 
-        # 24h later: bob (urgent) notifies again; alice (normal, 4 days left) stays throttled.
+        # 20h later: bob (urgent) notifies again; alice (normal, 4 days left) stays throttled.
         third = check_quotas(
             host=_quota_host(csv_body),
             state=state,
             mailer=mailer,
-            now=base_ts + 24 * 3600,
+            now=base_ts + 20 * 3600,
             lock_path=lock,
         )
         assert third.notified == 1
         assert third.throttled == 1
         assert mailer.sent[-1][0] == "bob@example.com"
 
-        # 72h later: alice notifies again, bob also >= 24h since t+24h so both notify.
+        # 72h later: alice notifies again, bob also >= 20h since t+20h so both notify.
         fourth = check_quotas(
             host=_quota_host(csv_body),
             state=state,
@@ -436,3 +436,66 @@ def test_check_quotas_sends_throttled_disk_space_alerts_and_skips_unmounted_scra
         )
         assert s_dry.disk_alerts == 2
         assert len(mailer.sent) == sent_before
+
+
+def test_check_quotas_disk_alerts_survive_quota_error_use_usable_pct_and_20h_cooldown(
+    tmp_path: Path,
+) -> None:
+    gib = 1024**3
+    t0 = 1_750_000_000.0
+    lock = tmp_path / "disk_fail.lock"
+
+    # Ext4 5% root reserve: 88 GiB used + 7 GiB free (100 GiB total) => 92.6% usable (>= 90%).
+    broken_quota_host = _FakeHost(
+        lambda _cmd: CommandResult(0, "user quota on / (/dev/sda1) is off\n", ""),
+        usage_by_mount={"/": (100 * gib, 88 * gib, 7 * gib)},
+        mounted={"/"},
+    )
+    mailer = _FakeMailer()
+    with AdminState(tmp_path / "state_disk_err") as state:
+        with pytest.raises(QuotaError, match="not active"):
+            check_quotas(
+                host=broken_quota_host, state=state, mailer=mailer, now=t0, lock_path=lock
+            )
+        assert len(mailer.sent) == 1
+        assert mailer.sent[0][0] == "admin@example.com"
+        assert "92.6%" in mailer.sent[0][1]
+        assert "URGENT" not in mailer.sent[0][1]
+
+        # Normal disk alert cooldown is 20h: 19h throttled, 20h re-alerts.
+        with pytest.raises(QuotaError, match="not active"):
+            check_quotas(
+                host=broken_quota_host,
+                state=state,
+                mailer=mailer,
+                now=t0 + 19 * 3600,
+                lock_path=lock,
+            )
+        assert len(mailer.sent) == 1
+        with pytest.raises(QuotaError, match="not active"):
+            check_quotas(
+                host=broken_quota_host,
+                state=state,
+                mailer=mailer,
+                now=t0 + 20 * 3600,
+                lock_path=lock,
+            )
+        assert len(mailer.sent) == 2
+
+        # 91 GiB used + 4 GiB free (5 GiB root reserve) => 95.8% usable -> URGENT escalation.
+        urgent_host = _FakeHost(
+            lambda _cmd: CommandResult(0, "user quota on / (/dev/sda1) is off\n", ""),
+            usage_by_mount={"/": (100 * gib, 91 * gib, 4 * gib)},
+            mounted={"/"},
+        )
+        with pytest.raises(QuotaError, match="not active"):
+            check_quotas(
+                host=urgent_host,
+                state=state,
+                mailer=mailer,
+                now=t0 + 21 * 3600,
+                lock_path=lock,
+            )
+        assert len(mailer.sent) == 3
+        assert "URGENT" in mailer.sent[-1][1]
+        assert "95.8%" in mailer.sent[-1][1]

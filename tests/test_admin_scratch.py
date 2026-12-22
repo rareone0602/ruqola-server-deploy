@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import stat
 from collections.abc import Mapping, Sequence
+from email.message import EmailMessage
 from pathlib import Path
 
 import pytest
@@ -167,7 +168,26 @@ def test_dual_atime_ctime_first_run_grace_gap_and_deletion(
     with AdminState(sdir, read_only=True) as st_ro:
         assert st_ro.last_scratch_warn_ok() == _NOW
 
-    # Pass 2 (next night, within 7 days): expired files deleted; warn/recent files kept.
+    # Pass 1b (same day, 19h < 20h minimum lead): stays warn-only and keeps expired files.
+    s1b = run_cleanup(
+        clean_dirs=dirs,
+        scratch_mount=mount,
+        manifest_dir=mdir,
+        state_dir=sdir,
+        lock_path=lock,
+        host=_FakeHost(),
+        mailer=mailer,
+        now=_NOW + 19 * 3600,
+        uid_to_user=lambda _u: "alice",
+        user_email_fn=lambda u: f"{u}@example.com",
+        user_name_fn=lambda u: u.title(),
+    )
+    assert s1b.degraded_warn_only is True
+    assert s1b.deleted_files == 0
+    assert old_file.is_file()
+
+    # Pass 2 (20h after last warning pass, within 7 days): expired files deleted.
+    pass2_now = _NOW + 39 * 3600
     s2 = run_cleanup(
         clean_dirs=dirs,
         scratch_mount=mount,
@@ -176,7 +196,7 @@ def test_dual_atime_ctime_first_run_grace_gap_and_deletion(
         lock_path=lock,
         host=_FakeHost(),
         mailer=mailer,
-        now=_NOW + _DAY_S,
+        now=pass2_now,
         uid_to_user=lambda _u: "alice",
         user_email_fn=lambda u: f"{u}@example.com",
         user_name_fn=lambda u: u.title(),
@@ -214,7 +234,7 @@ def test_dual_atime_ctime_first_run_grace_gap_and_deletion(
         lock_path=lock,
         host=_FakeHost(),
         mailer=mailer,
-        now=_NOW + 9 * _DAY_S,
+        now=pass2_now + 8 * _DAY_S,
         uid_to_user=lambda _u: "alice",
         user_email_fn=lambda u: f"{u}@example.com",
         user_name_fn=lambda u: u.title(),
@@ -374,6 +394,8 @@ def test_circuit_breaker_admin_alerts_degraded_and_owner_isolation(
             warn_f.stat().st_ino: _NOW - 170 * _DAY_S,
         },
     )
+    with AdminState(sdir) as st_db:
+        st_db.record_scratch_warn_ok(_NOW - _DAY_S)
     err_mailer = _FakeMailer(fail_to={"bob@example.com"})
     err_summary = run_cleanup(
         clean_dirs=[mount / "users" / "bob"],
@@ -387,6 +409,7 @@ def test_circuit_breaker_admin_alerts_degraded_and_owner_isolation(
         uid_to_user=lambda _u: "bob",
         user_email_fn=lambda u: emails.get(u),
     )
+    assert err_summary.degraded_warn_only is False
     assert err_summary.errors == 1
     assert err_summary.deleted_files == 0
     assert f2.is_file()
@@ -396,6 +419,8 @@ def test_circuit_breaker_admin_alerts_degraded_and_owner_isolation(
     )
 
     # Owner with no email is never deleted even with allow_large_delete=True.
+    with AdminState(sdir) as st_db:
+        st_db.record_scratch_warn_ok(_NOW - _DAY_S)
     no_mail_summary = run_cleanup(
         clean_dirs=[mount / "users" / "noemail"],
         scratch_mount=mount,
@@ -409,6 +434,7 @@ def test_circuit_breaker_admin_alerts_degraded_and_owner_isolation(
         uid_to_user=lambda _u: "noemail",
         user_email_fn=lambda u: emails.get(u),
     )
+    assert no_mail_summary.degraded_warn_only is False
     assert no_mail_summary.deleted_files == 0
     assert f3.is_file()
 
@@ -505,3 +531,65 @@ def test_empty_dir_pruning_bounded_top100_heap_uid_cache_and_readme(
     text = write_scratch_readme(readme)
     assert readme.read_text(encoding="utf-8") == text
     assert stat.S_IMODE(readme.stat().st_mode) == 0o644
+
+
+def test_non_utf8_surrogate_filenames_warn_delete_and_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mount, dirs, mdir, sdir, lock = _setup_scratch(tmp_path)
+    alice_dir = mount / "users" / "alice"
+    alice_dir.mkdir(parents=True)
+    raw_name = os.fsdecode(b"big5_\xb4\xfa.bin")
+    bad_file = alice_dir / raw_name
+    bad_file.write_bytes(b"legacy-encoding")
+    _age_file(bad_file, 190)
+    _patch_ctime(monkeypatch, {bad_file.stat().st_ino: _NOW - 190 * _DAY_S})
+
+    mailer = _FakeMailer()
+    # Pass 1: warn-only digest with surrogate-escaped filename must produce valid UTF-8.
+    s1 = run_cleanup(
+        clean_dirs=dirs,
+        scratch_mount=mount,
+        manifest_dir=mdir,
+        state_dir=sdir,
+        lock_path=lock,
+        host=_FakeHost(),
+        mailer=mailer,
+        now=_NOW,
+        uid_to_user=lambda _u: "alice",
+        user_email_fn=lambda u: f"{u}@example.com",
+        user_name_fn=lambda u: u.title(),
+    )
+    assert s1.degraded_warn_only is True
+    assert s1.warned_files == 1
+    assert s1.errors == 0
+    warn_body = mailer.sent[-1][2]
+    assert "\\udcb4\\udcfa" in warn_body
+    msg = EmailMessage()
+    msg.set_content(warn_body)
+    assert msg.as_bytes()
+
+    # Pass 2: deletion + UTF-8 manifest write + deletion digest all succeed without UnicodeError.
+    s2 = run_cleanup(
+        clean_dirs=dirs,
+        scratch_mount=mount,
+        manifest_dir=mdir,
+        state_dir=sdir,
+        lock_path=lock,
+        host=_FakeHost(),
+        mailer=mailer,
+        now=_NOW + _DAY_S,
+        uid_to_user=lambda _u: "alice",
+        user_email_fn=lambda u: f"{u}@example.com",
+        user_name_fn=lambda u: u.title(),
+    )
+    assert s2.degraded_warn_only is False
+    assert s2.deleted_files == 1
+    assert s2.errors == 0
+    assert not bad_file.exists()
+    del_body = mailer.sent[-1][2]
+    assert "\\udcb4\\udcfa" in del_body
+    del_body.encode("utf-8")
+    manifests = list(mdir.glob("deleted-*.tsv"))
+    assert len(manifests) == 1
+    assert "\\udcb4\\udcfa" in manifests[0].read_text(encoding="utf-8")

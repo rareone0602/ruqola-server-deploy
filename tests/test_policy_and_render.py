@@ -11,6 +11,7 @@ from ruqola.policy import ENV, PATHS, RETIRED_HOST_PATTERNS, SCRATCH
 from ruqola.render import (
     merge_etc_environment,
     render_gpuqd_service,
+    render_needrestart_conf,
     render_profile_d_ruqola,
     render_quota_check_service,
     render_scratch_cleanup_service,
@@ -156,13 +157,23 @@ def test_render_profile_d_ruqola_posix_behavior(tmp_path: Path) -> None:
 
 def test_systemd_units_enforce_security_invariants() -> None:
     gpuqd = render_gpuqd_service()
-    assert "ExecStart=/opt/ruqola/current/bin/gpuqd" in gpuqd
+    pre_line = "ExecStartPre=-+/usr/bin/nvidia-modprobe -c 0 -u"
+    start_line = "ExecStart=/opt/ruqola/current/bin/gpuqd"
+    assert pre_line in gpuqd
+    assert start_line in gpuqd
+    assert gpuqd.index(pre_line) < gpuqd.index(start_line)
     assert "LimitNOFILE=65536" in gpuqd
     assert "StateDirectoryMode=0700" in gpuqd
     assert "UMask=0077" in gpuqd
     assert "RuntimeDirectoryMode=0755" in gpuqd
     assert "CAP_SYS_PTRACE" in gpuqd
     assert "RequiresMountsFor=/scratch" not in gpuqd
+
+    needrestart = render_needrestart_conf()
+    assert needrestart == (
+        "# Managed by Ruqola. Do not edit manually.\n"
+        "$nrconf{override_rc}{qr(^gpuq-job-)} = 0;\n"
+    )
 
     cleanup_svc = render_scratch_cleanup_service()
     assert "RequiresMountsFor=/scratch" in cleanup_svc

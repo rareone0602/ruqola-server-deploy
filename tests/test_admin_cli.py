@@ -243,10 +243,13 @@ def test_cli_user_add_refuses_cli_password_flag_and_supports_stdin_and_csv(
         dry_run: bool = False,
         generated_users: set[str] | None = None,
         mail_failures: list[str] | None = None,
+        on_created: Any = None,
     ) -> list[tuple[str, int, str | None]]:
         del path, mail_password, dry_run, mail_failures
         if generated_users is not None:
             generated_users.add("bob")
+        if on_created is not None:
+            on_created("bob", 1006, "csv-gen-pw")
         return [("bob", 1006, "csv-gen-pw")]
 
     monkeypatch.setattr("ruqola.admin.cli.users.add_users_from_csv", _fake_csv_add)
@@ -257,6 +260,29 @@ def test_cli_user_add_refuses_cli_password_flag_and_supports_stdin_and_csv(
     assert "bob\tuid=1006" in mailed_out
     assert "csv-gen-pw" not in mailed_out
     assert cli.main(["user", "add", "--csv", str(csv_file), "--fullname", "Oops"]) == 2
+
+    # Mid-batch CSV failure still emits already-created user's password before exiting 1.
+    def _fake_csv_partial_fail(
+        path: Path,
+        *,
+        mail_password: bool = False,
+        dry_run: bool = False,
+        generated_users: set[str] | None = None,
+        mail_failures: list[str] | None = None,
+        on_created: Any = None,
+    ) -> list[tuple[str, int, str | None]]:
+        del path, mail_password, dry_run, mail_failures
+        if generated_users is not None:
+            generated_users.add("bob")
+        if on_created is not None:
+            on_created("bob", 1006, "kept-gen-pw")
+        raise UserAdminError("Failed to create account 'carol': boom")
+
+    monkeypatch.setattr("ruqola.admin.cli.users.add_users_from_csv", _fake_csv_partial_fail)
+    assert cli.main(["user", "add", "--csv", str(csv_file)]) == 1
+    partial_io = capsys.readouterr()
+    assert "bob\tuid=1006\tpassword=kept-gen-pw" in partial_io.out
+    assert "create account 'carol'" in partial_io.err
 
 
 def test_cli_user_del_and_list(

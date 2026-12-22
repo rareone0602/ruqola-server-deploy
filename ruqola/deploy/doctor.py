@@ -21,6 +21,7 @@ _SYSCTL_CHECKS = (
     ("sysctl:fs.protected_symlinks", Path("/proc/sys/fs/protected_symlinks")),
 )
 _LEGACY_ENFORCE_FILE = Path("/etc/gpuq/enforce-users")
+_NVIDIA_UVM_DEV = Path("/dev/nvidia-uvm")
 
 
 def run_doctor(
@@ -61,6 +62,7 @@ def run_doctor(
         checks.extend([
             _check_scratch_mount(mounts_path),
             _check_home_quota(active_host),
+            _check_nvidia_uvm(dest_root),
             *_check_systemd_units(active_host),
         ])
     if live_gpuq:
@@ -143,6 +145,21 @@ def _check_home_quota(host: HostOps) -> DoctorCheck:
         return DoctorCheck("home_quota", True, f"user quota active on {QUOTA.mount_point}")
     detail = res.stderr.strip() or res.stdout.strip() or f"exit {res.returncode}"
     return DoctorCheck("home_quota", False, f"user quota inactive: {detail}")
+
+
+def _check_nvidia_uvm(dest_root: Path) -> DoctorCheck:
+    target = dest_path(dest_root, _NVIDIA_UVM_DEV)
+    try:
+        st = os.stat(target)
+    except OSError as exc:
+        return DoctorCheck("nvidia_uvm", False, f"{_NVIDIA_UVM_DEV} missing: {exc}")
+    if dest_root.resolve() == Path("/"):
+        if not stat.S_ISCHR(st.st_mode):
+            return DoctorCheck("nvidia_uvm", False, f"{_NVIDIA_UVM_DEV} is not a char device")
+        return DoctorCheck("nvidia_uvm", True, f"{_NVIDIA_UVM_DEV} present (char device)")
+    if stat.S_ISCHR(st.st_mode) or stat.S_ISREG(st.st_mode):
+        return DoctorCheck("nvidia_uvm", True, f"{_NVIDIA_UVM_DEV} present")
+    return DoctorCheck("nvidia_uvm", False, f"{_NVIDIA_UVM_DEV} is not a char or regular file")
 
 
 def _check_systemd_units(host: HostOps) -> list[DoctorCheck]:

@@ -20,7 +20,7 @@ grep -vE '^\s*(#|$)' deploy/apt-packages.txt | xargs sudo apt-get install -y
 sudo apt-get install -y python3-venv
 ```
 
-Confirm `python3 --version` is Python 3.12+ and enable automatic security updates (`unattended-upgrades`) and SSH protection (`fail2ban`).
+Confirm `python3 --version` is Python 3.12+ and enable automatic security updates (`unattended-upgrades`) and SSH protection (`fail2ban`). If the lab connects through a shared NAT or VPN, add that egress CIDR/IP to `ignoreip` in `/etc/fail2ban/jail.local` so failed logins from one user do not lock out the whole lab.
 
 ---
 
@@ -35,7 +35,7 @@ nvidia-smi
 nvidia-smi topo -m   # expect 4x NVIDIA H200 NVL linked via NV6
 ```
 
-3. Pin the installed NVIDIA driver, kernel module, and CUDA packages so unattended upgrades cannot disrupt active training jobs or mismatch the running kernel:
+3. Pin the installed NVIDIA driver, kernel module, and CUDA packages so unattended upgrades cannot disrupt active training jobs or mismatch the running kernel (if using prebuilt non-DKMS NVIDIA kernel modules, also hold the kernel meta-package such as `linux-image-generic` / `linux-generic`):
 
 ```bash
 # Inspect exact installed package names first, then hold them:
@@ -90,7 +90,7 @@ This atomically:
 - Stages an immutable release under `/opt/ruqola/releases/<rev>` and flips `/opt/ruqola/current`.
 - Installs `/usr/local/bin/gpuq` and `/usr/local/sbin/ruqola-admin`.
 - Renders, enables, and starts `gpuqd.service`, `ruqola-scratch-cleanup.timer`, and `ruqola-quota-check.timer` (along with their oneshot services).
-- Writes `/etc/tmpfiles.d/ruqola.conf`, `/etc/profile.d/ruqola.sh` (per-user scratch defaults for `HF_HUB_CACHE`, `HF_DATASETS_CACHE`, `HF_XET_CACHE`, `TORCH_HOME`, and `PIP_CACHE_DIR` while keeping `HF_HOME` and `uv` cache in `~`), `/scratch/README.txt`, and idempotently merges `/etc/environment` (`CUDA_HOME`, `/usr/local/cuda/bin` on `PATH`, `OMP_NUM_THREADS=8`, `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `PYTHONUNBUFFERED=1`).
+- Writes `/etc/tmpfiles.d/ruqola.conf`, `/etc/needrestart/conf.d/ruqola.conf` (so Ubuntu `needrestart` never restarts running `gpuq-job-*.service` units during upgrades), `/etc/profile.d/ruqola.sh` (per-user scratch defaults for `HF_HUB_CACHE`, `HF_DATASETS_CACHE`, `HF_XET_CACHE`, `TORCH_HOME`, and `PIP_CACHE_DIR` while keeping `HF_HOME` and `uv` cache in `~`), `/scratch/README.txt`, and idempotently merges `/etc/environment` (`CUDA_HOME`, `/usr/local/cuda/bin` on `PATH`, `OMP_NUM_THREADS=8`, `CUDA_DEVICE_ORDER=PCI_BUS_ID`, `PYTHONUNBUFFERED=1`).
 - Retires legacy host scripts and units defined in `RETIRED_HOST_PATTERNS` (archiving overwritten or retired files under `/var/backups/ruqola/deploy/<timestamp>/`).
 
 ### Step 2 — Configure Root-Only SMTP Relay (`0600`)
@@ -111,7 +111,7 @@ Run all four verification gates before admitting lab accounts (create or designa
 
 ```bash
 # 1. Host health: deploy drift, dir modes, root-only 0600 SMTP, /scratch mount (no noatime),
-#    / usrquota, enabled/active units & timers, sysctls, retired files, and live gpuqd socket
+#    / usrquota, /dev/nvidia-uvm, enabled/active units & timers, sysctls, retired files, and live gpuqd socket
 sudo ruqola-admin deploy doctor
 
 # 2. Live STARTTLS SMTP delivery to admin_email
@@ -128,15 +128,16 @@ sudo ruqola-admin gpuq smoke \
   --python /home/<test-user>/venvs/<env>/bin/python
 ```
 
-Dry-run maintenance commands and verify both systemd oneshot units execute cleanly inside their sandboxes before relying on unattended timers:
+Dry-run maintenance commands and verify the quota oneshot unit pre-onboarding (defer live `ruqola-scratch-cleanup.service` until after lab accounts exist in §5):
 
 ```bash
 sudo ruqola-admin scratch cleanup --dry-run
 sudo ruqola-admin quota check --dry-run
 sudo systemctl start ruqola-quota-check.service
-sudo systemctl start ruqola-scratch-cleanup.service
-sudo journalctl -u ruqola-quota-check.service -u ruqola-scratch-cleanup.service -n 40 --no-pager
+sudo journalctl -u ruqola-quota-check.service -n 40 --no-pager
 ```
+
+Finally, verify cold-boot GPU initialization before admitting users: reboot the server, run `sudo ruqola-admin deploy doctor` (confirms `/dev/nvidia-uvm` was initialized by `gpuqd.service`), and then run `sudo ruqola-admin gpuq smoke ...` before any other CUDA use.
 
 ### Outside-GPU Enforcement Rollout
 
@@ -149,11 +150,13 @@ Outside-GPU process stopping is **report-only by default** (human user-slice acc
 
 ## 5. User Onboarding and Offboarding
 
+If `/scratch` was carried over from a previous OS disk, record existing directory UIDs before onboarding (`stat -c '%u %n' /scratch/users/*`). `ruqola-admin user add` automatically reuses an existing `/scratch/users/<name>` UID when unconflicted and skips UIDs already owned by other `/scratch/users/*` or `/home/*` directories.
+
 Provision every lab account with `ruqola-admin user` so GECOS subfield-5 email, groups (`users`, `scratch-users`), home subdirectories (`projects`, `data`, `scripts`, `venvs`), `/scratch/users/<username>`, and home quota (`90G` soft / `100G` hard) are applied consistently. Check `sudo ruqola-admin user --help` for exact subcommand options.
 
 ### Authentication Options
 
-- **Provisional password (default):** use `--generate-password`, `--password-stdin`, or a `0600` CSV file (`username,password,fullname,email[,ssh_key]`). `ruqola-admin user add` pipes passwords to `chpasswd` via stdin (never CLI argv) and immediately forces rotation on first login (`chage -d 0`).
+- **Provisional password (default):** use `--generate-password`, `--password-stdin`, or a `0600` CSV file (`username,password,fullname,email[,ssh_key]`). `ruqola-admin user add` pipes passwords to `chpasswd` via stdin (never CLI argv) and immediately forces rotation on first login (`chage -d 0`). When using provisional passwords, verify `sudo sshd -T | grep -i passwordauthentication` reports `yes`.
 - **SSH public key:** supply `--ssh-key "<pubkey>"` (or a CSV `ssh_key` column) to install `~/.ssh/authorized_keys` (`0700`/`0600`). When created without a password, password login is locked via `passwd -l`.
 
 ```bash
@@ -165,6 +168,13 @@ sudo ruqola-admin user add --csv users.csv
 ```
 
 Never record provisional passwords in git, logs, or shared channels.
+
+Once lab accounts are onboarded, verify the live scratch cleanup oneshot unit inside its systemd sandbox (`ruqola-admin user add` resets `last_warn_ok_ts`, so this pass runs warn-only and deletion waits at least 20 h until the next nightly timer run):
+
+```bash
+sudo systemctl start ruqola-scratch-cleanup.service
+sudo journalctl -u ruqola-scratch-cleanup.service -n 40 --no-pager
+```
 
 ### Offboarding
 
