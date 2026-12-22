@@ -58,6 +58,8 @@ class _DocsHTMLInspector(HTMLParser):
         self.tabs: list[dict[str, str]] = []
         self.tabpanels: list[dict[str, str]] = []
         self.panel_element_ids: dict[str, set[str]] = {}
+        self.figures: list[dict[str, str]] = []
+        self.svgs: list[dict[str, str]] = []
         self._active_panel: tuple[int, str] | None = None
         self._in_title = False
         self._in_style = False
@@ -96,6 +98,10 @@ class _DocsHTMLInspector(HTMLParser):
             self._in_style = True
         elif tag == "title":
             self._in_title = True
+        elif tag == "figure":
+            self.figures.append(attr_map)
+        elif tag == "svg":
+            self.svgs.append(attr_map)
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "script":
@@ -231,6 +237,32 @@ def test_docs_html_has_accessible_tabbed_layout() -> None:
         actual_ids = inspector.panel_element_ids[panel_id]
         assert required_ids <= actual_ids, (
             f"Panel {panel_id!r} missing expected section ids: {required_ids - actual_ids}"
+        )
+
+
+def test_docs_html_contains_accessible_inline_svg_figures() -> None:
+    _, inspector = _parse_index()
+
+    expected_figures_by_panel = {
+        "panel-overview": {"viz-hw-figure"},
+        "panel-gpuq": {"viz-gpuq-rules", "viz-gpuq-sharing"},
+        "panel-storage": {"viz-stor-retention", "viz-stor-quota"},
+        "panel-environment": {"viz-env-layers"},
+        "panel-notifications": {"viz-env-alerts"},
+    }
+    figure_ids = {f.get("id", "") for f in inspector.figures if "viz-card" in f.get("class", "")}
+    all_expected = {fid for ids in expected_figures_by_panel.values() for fid in ids}
+    assert all_expected <= figure_ids, f"Missing viz figures: {all_expected - figure_ids}"
+    for panel_id, fig_ids in expected_figures_by_panel.items():
+        assert fig_ids <= inspector.panel_element_ids[panel_id], (
+            f"Panel {panel_id!r} missing figures: {fig_ids - inspector.panel_element_ids[panel_id]}"
+        )
+
+    assert len(inspector.svgs) >= 14, f"Expected inline SVGs, got {len(inspector.svgs)}"
+    for svg in inspector.svgs:
+        assert svg.get("viewbox"), f"Inline SVG missing viewBox: {svg}"
+        assert svg.get("aria-hidden") == "true" or svg.get("aria-label"), (
+            f"Inline SVG missing aria-label or aria-hidden: {svg}"
         )
 
 

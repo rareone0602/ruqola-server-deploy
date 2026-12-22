@@ -636,6 +636,639 @@
         padding: 0;
       }
     }
+
+    /* === Shared visualization card shell === */
+    .viz-card {
+      margin: 1rem 0 1.25rem;
+      padding: 0.85rem 0.9rem 0.9rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 820px) {
+      .viz-card {
+        padding: 0.75rem 0.7rem;
+      }
+    }
+
+    /* === 01-overview-hardware.html === */
+  .viz-hw {
+    --viz-hw-link: #0f766e;
+    --viz-hw-exempt: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-hw {
+      --viz-hw-link: #2dd4bf;
+      --viz-hw-exempt: #4ade80;
+    }
+  }
+  :root[data-theme="dark"] .viz-hw {
+    --viz-hw-link: #2dd4bf;
+    --viz-hw-exempt: #4ade80;
+  }
+  .viz-hw figcaption {
+    margin: 0 0 0.7rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .viz-hw svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+  .viz-hw svg.narrow { display: none; }
+
+  .viz-hw text { fill: var(--text); }
+  .viz-hw .t-title { font-size: 13px; font-weight: 700; }
+  .viz-hw .t-strong { font-size: 12px; font-weight: 600; }
+  .viz-hw .t-path { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .viz-hw .t-val { font-family: var(--font-mono); font-size: 10.5px; }
+  .viz-hw .t-key { font-size: 10.5px; fill: var(--text-muted); }
+  .viz-hw .t-note { font-size: 10.5px; fill: var(--text-muted); }
+  .viz-hw .t-fabric { font-size: 12px; font-weight: 700; fill: var(--viz-hw-link); }
+  .viz-hw .t-link {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--viz-hw-link);
+    stroke: var(--bg);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .viz-hw .box { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-hw .rule { fill: none; stroke: var(--border); }
+  .viz-hw .conn { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+  .viz-hw .hit { fill: transparent; stroke: transparent; }
+  .viz-hw .wire { fill: none; stroke: var(--viz-hw-link); stroke-width: 1.5; stroke-linejoin: round; }
+  .viz-hw .gap { fill: none; stroke: var(--bg); stroke-width: 6; }
+  .viz-hw .port { fill: var(--viz-hw-link); }
+  .viz-hw .stripe { fill: var(--border-strong); }
+  .viz-hw .tier-scratch .stripe { fill: var(--warn-border); }
+  .viz-hw .tier-datasets .stripe { fill: var(--viz-hw-exempt); }
+  .viz-hw .tier-datasets .t-strong { fill: var(--viz-hw-exempt); }
+
+  .viz-hw .part.is-live { cursor: pointer; outline: none; }
+  .viz-hw .box,
+  .viz-hw .hit,
+  .viz-hw .wire,
+  .viz-hw .link { transition: fill 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease, opacity 0.12s ease; }
+  .viz-hw .is-active .box { fill: var(--accent-subtle); stroke: var(--accent); }
+  .viz-hw .is-active .hit { stroke: var(--viz-hw-link); }
+  .viz-hw .is-active .wire { stroke-width: 2.5; }
+  .viz-hw .part:focus-visible .box,
+  .viz-hw .part:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+  .viz-hw[data-active^="gpu"] .link { opacity: 0.25; }
+  .viz-hw[data-active="gpu0"] .l0,
+  .viz-hw[data-active="gpu1"] .l1,
+  .viz-hw[data-active="gpu2"] .l2,
+  .viz-hw[data-active="gpu3"] .l3 { opacity: 1; }
+  .viz-hw[data-active="gpu0"] .l0 .wire,
+  .viz-hw[data-active="gpu1"] .l1 .wire,
+  .viz-hw[data-active="gpu2"] .l2 .wire,
+  .viz-hw[data-active="gpu3"] .l3 .wire { stroke-width: 2.5; }
+
+  .viz-hw .readout {
+    margin: 0.75rem 0 0;
+    padding: 0.45rem 0.7rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .viz-hw .readout[hidden] { display: none; }
+  .viz-hw .readout strong { color: var(--text); margin-right: 0.35rem; }
+
+  @media (max-width: 820px) {
+    .viz-hw svg.wide { display: none; }
+    .viz-hw svg.narrow { display: block; max-width: 440px; margin: 0 auto; }
+    .viz-hw .narrow .t-val { font-size: 10px; }
+    .viz-hw .readout { min-height: 5.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viz-hw * { transition: none !important; }
+  }
+  @media print {
+    .viz-hw { break-inside: avoid; }
+    .viz-hw .readout { display: none; }
+  }
+
+    /* === 02-gpuq-scheduler.html === */
+  .viz-gpuq {
+    --vg-t1: #0d9488;
+    --vg-t1-fill: #d5f1ed;
+    --vg-t2: #d9640a;
+    --vg-t2-fill: #fdead9;
+    --vg-t3: #2563eb;
+    --vg-t3-fill: #dfe9fd;
+    --vg-stop: #dc2626;
+    --vg-busy: #e2e8f0;
+    --vg-solid: #2563eb;
+    --vg-on-solid: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-gpuq {
+      --vg-t1: #0fae9b;
+      --vg-t1-fill: #113f45;
+      --vg-t2: #e07a1f;
+      --vg-t2-fill: #45301f;
+      --vg-t3: #4b93f0;
+      --vg-t3-fill: #1c3761;
+      --vg-stop: #f87171;
+      --vg-busy: #334155;
+      --vg-solid: #60a5fa;
+      --vg-on-solid: #0f172a;
+    }
+  }
+  :root[data-theme="dark"] .viz-gpuq {
+    --vg-t1: #0fae9b;
+    --vg-t1-fill: #113f45;
+    --vg-t2: #e07a1f;
+    --vg-t2-fill: #45301f;
+    --vg-t3: #4b93f0;
+    --vg-t3-fill: #1c3761;
+    --vg-stop: #f87171;
+    --vg-busy: #334155;
+    --vg-solid: #60a5fa;
+    --vg-on-solid: #0f172a;
+  }
+
+  .viz-gpuq [hidden] { display: none !important; }
+  .viz-gpuq figcaption { margin: 0 0 0.2rem; font-size: 0.86rem; font-weight: 600; line-height: 1.4; }
+  .viz-gpuq p { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--text-muted); }
+  .viz-gpuq .part { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+  .viz-gpuq .part-title { margin-bottom: 0.15rem; font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+  /* Priority tiers */
+  .viz-gpuq .tiers { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .viz-gpuq .tiers li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) 290px;
+    column-gap: 0.8rem;
+    margin: 0;
+    padding-bottom: 0.85rem;
+  }
+  .viz-gpuq .tiers li:last-child { padding-bottom: 0; }
+  .viz-gpuq .tiers li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 12.5px;
+    top: 28px;
+    bottom: 2px;
+    width: 1px;
+    background: var(--border-strong);
+  }
+  .viz-gpuq .num {
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 23px;
+    text-align: center;
+  }
+  .viz-gpuq .t1 .num { border-color: var(--vg-t1); background: var(--vg-t1-fill); }
+  .viz-gpuq .t2 .num { border-color: var(--vg-t2); background: var(--vg-t2-fill); }
+  .viz-gpuq .t3 .num { border-color: var(--vg-t3); background: var(--vg-t3-fill); }
+  .viz-gpuq .tier-name { font-size: 0.86rem; font-weight: 600; line-height: 26px; color: var(--text); }
+  .viz-gpuq .key { padding-top: 0.22rem; }
+  .viz-gpuq .key b { font-weight: 600; color: var(--text); }
+  .viz-gpuq .decay { display: block; width: 100%; max-width: 290px; height: auto; margin-top: 0.55rem; }
+
+  /* Scenario explorer */
+  .viz-gpuq .seg {
+    display: inline-flex;
+    margin: 0.6rem 0 0;
+    padding: 3px;
+    gap: 3px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .viz-gpuq .seg button {
+    padding: 0.32rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font: 500 0.79rem/1.35 var(--font-sans);
+    cursor: pointer;
+  }
+  .viz-gpuq .seg button:hover { color: var(--text); background: var(--bg-hover); }
+  .viz-gpuq .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .viz-gpuq .seg button[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    background: var(--bg);
+    color: var(--accent);
+  }
+  .viz-gpuq .why { min-height: 1.5em; margin: 0.65rem 0 0.75rem; font-size: 0.84rem; color: var(--text); }
+  .viz-gpuq .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 0.6rem; }
+  .viz-gpuq .legend span { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--text-muted); }
+  .viz-gpuq .legend svg { flex: none; width: 16px; height: 11px; }
+
+  /* SVG */
+  .viz-gpuq svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  .viz-gpuq svg.narrow { display: none; }
+  .viz-gpuq text { fill: var(--text); font-size: 11px; }
+  .viz-gpuq .s-b { font-size: 12px; font-weight: 600; }
+  .viz-gpuq .s-m { fill: var(--text-muted); }
+  .viz-gpuq .s-mono { font-family: var(--font-mono); font-size: 10.5px; }
+  .viz-gpuq .s-on { fill: var(--vg-on-solid); font-weight: 600; }
+  .viz-gpuq .mid { text-anchor: middle; }
+  .viz-gpuq .end { text-anchor: end; }
+  .viz-gpuq .box { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-gpuq .card { fill: var(--bg); stroke: var(--border-strong); }
+  .viz-gpuq .card-on { fill: var(--accent-subtle); stroke: var(--accent); stroke-width: 1.5; }
+  .viz-gpuq .grid { fill: none; stroke: var(--border); }
+  .viz-gpuq .axis { fill: none; stroke: var(--border-strong); }
+  .viz-gpuq .busy { fill: var(--vg-busy); }
+  .viz-gpuq .slot { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-gpuq .bar { stroke-width: 1.5; }
+  .viz-gpuq .f1 { fill: var(--vg-t1-fill); stroke: var(--vg-t1); }
+  .viz-gpuq .f2 { fill: var(--vg-t2-fill); stroke: var(--vg-t2); }
+  .viz-gpuq .f3 { fill: var(--vg-t3-fill); stroke: var(--vg-t3); }
+  .viz-gpuq .hatch { stroke: var(--vg-t1); stroke-width: 1.5; stroke-opacity: 0.4; }
+  .viz-gpuq .held { stroke: var(--vg-t1); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .viz-gpuq .w { fill: none; stroke-width: 2; }
+  .viz-gpuq .w1 { stroke: var(--vg-t1); }
+  .viz-gpuq .w2 { stroke: var(--vg-t2); }
+  .viz-gpuq .w3 { stroke: var(--vg-t3); }
+  .viz-gpuq .d1 { fill: var(--vg-t1); }
+  .viz-gpuq .d2 { fill: var(--vg-t2); }
+  .viz-gpuq .d3 { fill: var(--vg-t3); }
+  .viz-gpuq .ring { stroke: var(--bg); stroke-width: 2; }
+  .viz-gpuq .moment { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .viz-gpuq .halo { stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+  .viz-gpuq .brk { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+  .viz-gpuq .area { fill: var(--vg-t3); opacity: 0.1; }
+  .viz-gpuq .wire { fill: none; stroke: var(--accent); stroke-width: 1.75; }
+  .viz-gpuq .tip { fill: var(--accent); }
+  .viz-gpuq .cut { fill: none; stroke: var(--border-strong); stroke-width: 1.75; }
+  .viz-gpuq .x { fill: none; stroke: var(--vg-stop); stroke-width: 2; stroke-linecap: round; }
+  .viz-gpuq .wall { fill: none; stroke: var(--text-muted); stroke-width: 3; }
+  .viz-gpuq .own { fill: var(--vg-t3-fill); }
+  .viz-gpuq .new { fill: var(--vg-solid); }
+  .viz-gpuq .ghost { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .viz-gpuq .run { fill: var(--vg-t3-fill); }
+  .viz-gpuq .d-run { fill: var(--accent); }
+  .viz-gpuq .d-warn { fill: var(--warn-border); }
+  .viz-gpuq .d-stop { fill: var(--vg-stop); }
+  .viz-gpuq .run-warn { fill: var(--warn-border); opacity: 0.3; }
+  .viz-gpuq .run-stop { fill: var(--vg-stop); opacity: 0.3; }
+
+  /* Sharing modes and queue cap */
+  .viz-gpuq .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 0.7rem; }
+  .viz-gpuq .mode-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .viz-gpuq .modes svg { max-width: 336px; margin: 0.4rem 0 0.5rem; }
+  .viz-gpuq .cap { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.35rem 1rem; margin-top: 0.9rem; }
+  .viz-gpuq .cap b { font-weight: 600; color: var(--text); }
+  .viz-gpuq .cap-bar { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent) 25%, var(--vg-busy) 25%); }
+
+  @media (max-width: 820px) {
+    .viz-gpuq .why { min-height: 3em; }
+    .viz-gpuq svg.wide { display: none; }
+    .viz-gpuq svg.narrow { display: block; max-width: 440px; margin: 0 auto; }
+    .viz-gpuq .tiers li { grid-template-columns: 26px minmax(0, 1fr); }
+    .viz-gpuq .key { grid-column: 2; }
+    .viz-gpuq .modes { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+    .viz-gpuq .cap { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .viz-gpuq .seg { display: flex; }
+    .viz-gpuq .seg button { flex: 1 1 0; padding: 0.32rem 0.2rem; }
+    .viz-gpuq .why { min-height: 4.5em; }
+  }
+  @media print {
+    .viz-gpuq .seg { display: none; }
+    .viz-gpuq .part { break-inside: avoid; }
+  }
+
+    /* === 03-storage-quota.html === */
+  .viz-stor {
+    --viz-stor-home: #7c3aed;
+    --viz-stor-scratch: #b45309;
+    --viz-stor-ok: #15803d;
+    --viz-stor-ok-bg: #f0fdf4;
+    --viz-stor-stop: #dc2626;
+    --viz-stor-stop-bg: #fef2f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-stor {
+      --viz-stor-home: #a78bfa;
+      --viz-stor-scratch: #f59e0b;
+      --viz-stor-ok: #4ade80;
+      --viz-stor-ok-bg: #0b2e1c;
+      --viz-stor-stop: #f87171;
+      --viz-stor-stop-bg: #3f1518;
+    }
+  }
+  :root[data-theme="dark"] .viz-stor {
+    --viz-stor-home: #a78bfa;
+    --viz-stor-scratch: #f59e0b;
+    --viz-stor-ok: #4ade80;
+    --viz-stor-ok-bg: #0b2e1c;
+    --viz-stor-stop: #f87171;
+    --viz-stor-stop-bg: #3f1518;
+  }
+  .viz-stor figcaption,
+  .viz-stor-sub {
+    margin: 0 0 0.7rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .viz-stor svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+  .viz-stor svg.narrow { display: none; }
+
+  .viz-stor text { fill: var(--text); font-size: 10.5px; }
+  .viz-stor .t-title { font-size: 12px; font-weight: 700; }
+  .viz-stor .t-day { font-size: 11.5px; font-weight: 700; }
+  .viz-stor .t-path { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+  .viz-stor .t-mono { font-family: var(--font-mono); font-size: 10.5px; }
+  .viz-stor .t-chip { font-family: var(--font-mono); font-size: 10px; }
+  .viz-stor .t-strong { font-size: 11px; font-weight: 600; }
+  .viz-stor .t-key { fill: var(--text-muted); }
+  .viz-stor .t-loop { font-size: 11px; font-weight: 600; }
+  .viz-stor .mask { fill: var(--bg); }
+  .viz-stor tspan.c { font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+
+  .viz-stor .box { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-stor .chip { fill: var(--code-bg); stroke: var(--border-strong); }
+  .viz-stor .pill { fill: var(--accent-subtle); stroke: var(--accent); }
+  .viz-stor .safe { fill: var(--accent-subtle); stroke: var(--accent); }
+  .viz-stor .warn { fill: var(--warn-bg); stroke: var(--warn-border); }
+  .viz-stor .stop { fill: var(--viz-stor-stop-bg); stroke: var(--viz-stor-stop); }
+  .viz-stor .ok { fill: var(--viz-stor-ok-bg); stroke: var(--viz-stor-ok); }
+  .viz-stor .rule { fill: none; stroke: var(--border-strong); }
+  .viz-stor .conn { fill: none; stroke: var(--text-muted); stroke-width: 1.25; stroke-linejoin: round; }
+  .viz-stor .tip { fill: var(--text-muted); }
+  .viz-stor .loop { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+  .viz-stor .loop-tip { fill: var(--accent); }
+  .viz-stor .stem-warn { fill: none; stroke: var(--warn-border); stroke-width: 1.5; }
+  .viz-stor .stem-stop { fill: none; stroke: var(--viz-stor-stop); stroke-width: 1.5; }
+  .viz-stor .shield { fill: var(--bg); stroke: var(--viz-stor-ok); stroke-width: 1.4; stroke-linejoin: round; }
+  .viz-stor .yes { fill: none; stroke: var(--viz-stor-ok); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .viz-stor .no { fill: none; stroke: var(--viz-stor-stop); stroke-width: 1.6; stroke-linecap: round; }
+  .viz-stor .dot { fill: var(--text-muted); }
+  .viz-stor .s-accent { fill: var(--accent); }
+  .viz-stor .s-warn { fill: var(--warn-border); }
+  .viz-stor .s-stop { fill: var(--viz-stor-stop); }
+  .viz-stor .s-ok { fill: var(--viz-stor-ok); }
+  .viz-stor .s-home { fill: var(--viz-stor-home); }
+  .viz-stor .s-scratch { fill: var(--viz-stor-scratch); }
+
+  .viz-stor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .viz-stor-head label { color: var(--text-muted); }
+  .viz-stor-head output { min-width: 4.1rem; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .viz-stor-badge {
+    margin-left: auto;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent-subtle);
+  }
+  .viz-stor-badge::before { content: "\2713"; margin-right: 0.35rem; }
+  .viz-stor [data-state="grace"] .viz-stor-badge { border-color: var(--warn-border); background: var(--warn-bg); }
+  .viz-stor [data-state="grace"] .viz-stor-badge::before { content: "!"; }
+  .viz-stor [data-state="hard"] .viz-stor-badge { border-color: var(--viz-stor-stop); background: var(--viz-stor-stop-bg); }
+  .viz-stor [data-state="hard"] .viz-stor-badge::before { content: "\00d7"; }
+
+  .viz-stor-gauge { position: relative; margin: 0.35rem 0 0.7rem; padding: 1.5rem 0; font-size: 0.75rem; line-height: 1.2rem; }
+  .viz-stor-bar {
+    height: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--bg-hover) 90%, var(--warn-bg) 90%);
+  }
+  .viz-stor-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 90%, var(--warn-border) 90%);
+    clip-path: inset(0 calc(100% - var(--used)) 0 0);
+  }
+  .viz-stor [data-state="hard"] .viz-stor-fill { background: var(--viz-stor-stop); }
+  .viz-stor-soft {
+    position: absolute;
+    top: 0;
+    right: 10%;
+    height: calc(1.5rem + 22px);
+    padding-right: 0.4rem;
+    border-right: 2px solid var(--text);
+    pointer-events: none;
+  }
+  .viz-stor-zero,
+  .viz-stor-hard { position: absolute; bottom: 0; }
+  .viz-stor-zero { left: 0; color: var(--text-muted); }
+  .viz-stor-hard { right: 0; }
+  .viz-stor-gauge input {
+    position: absolute;
+    top: calc(1.5rem - 5px);
+    left: -8px;
+    width: calc(100% + 16px);
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: ew-resize;
+  }
+  .viz-stor-gauge input[hidden] { display: none; }
+  .viz-stor-gauge input:focus { outline: none; }
+  .viz-stor-gauge input::-webkit-slider-runnable-track { height: 28px; background: transparent; }
+  .viz-stor-gauge input::-moz-range-track { height: 28px; background: transparent; }
+  .viz-stor-gauge input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 16px;
+    height: 28px;
+    border: 2px solid var(--text);
+    border-radius: 5px;
+    background: linear-gradient(90deg, transparent 42%, var(--text-muted) 42% 58%, transparent 58%) center / 100% 10px no-repeat var(--bg);
+  }
+  .viz-stor-gauge input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 28px;
+    border: 2px solid var(--text);
+    border-radius: 5px;
+    background: linear-gradient(90deg, transparent 42%, var(--text-muted) 42% 58%, transparent 58%) center / 100% 10px no-repeat var(--bg);
+  }
+  .viz-stor-gauge input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .viz-stor-gauge input:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .viz-stor-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .viz-stor-facts > div { min-height: 5.8rem; padding: 0.5rem 0.75rem; }
+  .viz-stor-facts > div + div { border-left: 1px solid var(--border); }
+  .viz-stor-facts dt { font-size: 0.76rem; color: var(--text-muted); }
+  .viz-stor-facts dd { margin: 0.1rem 0 0; }
+  .viz-stor-sub { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+
+  @media (max-width: 820px) {
+    .viz-stor svg.wide { display: none; }
+    .viz-stor svg.narrow { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  @media (max-width: 640px) {
+    .viz-stor-head label { flex-basis: 100%; }
+    .viz-stor-facts { grid-template-columns: minmax(0, 1fr); }
+    .viz-stor-facts > div { min-height: 5rem; }
+    .viz-stor-facts > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  }
+  @media print {
+    .viz-stor { break-inside: avoid; }
+    .viz-stor-gauge input { display: none; }
+  }
+
+    /* === 04-env-and-alerts.html === */
+  .viz-env {
+    --viz-env-scratch: #b45309;
+    --viz-env-quota: #7c3aed;
+    --viz-env-stop: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .viz-env {
+      --viz-env-scratch: #f59e0b;
+      --viz-env-quota: #a78bfa;
+      --viz-env-stop: #f87171;
+    }
+  }
+  :root[data-theme="dark"] .viz-env {
+    --viz-env-scratch: #f59e0b;
+    --viz-env-quota: #a78bfa;
+    --viz-env-stop: #f87171;
+  }
+  .viz-env figcaption {
+    margin: 0 0 0.7rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .viz-env svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+  .viz-env svg.narrow { display: none; }
+
+  .viz-env text { fill: var(--text); font-size: 10.5px; }
+  .viz-env .t-lane { font-size: 12.5px; font-weight: 700; }
+  .viz-env .t-path { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+  .viz-env .t-strong { font-size: 11.5px; font-weight: 600; }
+  .viz-env .t-trig { font-size: 11px; font-weight: 600; }
+  .viz-env .t-key,
+  .viz-env .t-note,
+  .viz-env .t-gap { fill: var(--text-muted); }
+  .viz-env .t-gap { stroke: var(--bg-subtle); stroke-width: 8px; stroke-linejoin: round; paint-order: stroke; }
+  .viz-env .t-var { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+  .viz-env .t-val { font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+  .viz-env .t-chip { font-family: var(--font-mono); font-size: 10px; }
+  .viz-env .t-dest { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+  .viz-env .t-sub { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+  .viz-env .c { font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+
+  .viz-env .box { fill: var(--bg-subtle); stroke: var(--border-strong); }
+  .viz-env .cell { fill: var(--bg); stroke: var(--border-strong); }
+  .viz-env .chip { fill: var(--code-bg); stroke: var(--border); }
+  .viz-env .pill { fill: var(--accent-subtle); stroke: var(--accent); }
+  .viz-env .info { fill: var(--info-bg); stroke: var(--info-border); }
+  .viz-env .warn { fill: var(--warn-bg); stroke: var(--warn-border); }
+  .viz-env .stop { stroke: var(--viz-env-stop); }
+  .viz-env .rule { fill: none; stroke: var(--border-strong); }
+  .viz-env .conn { fill: none; stroke: var(--text-muted); stroke-width: 1.25; }
+  .viz-env .tip { fill: var(--text-muted); }
+  .viz-env .mail { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: round; }
+  .viz-env .stripe { fill: var(--border-strong); }
+  .viz-env .job { stroke: var(--accent); }
+  .viz-env .job + .stripe,
+  .viz-env .lane-gpuq .stripe { fill: var(--accent); }
+  .viz-env .to-scratch .stripe,
+  .viz-env .lane-scratch .stripe { fill: var(--viz-env-scratch); }
+  .viz-env .lane-quota .stripe { fill: var(--viz-env-quota); }
+  .viz-env .to-home .stripe { fill: var(--viz-env-quota); }
+
+  .viz-env .lane { transition: opacity 0.12s ease; }
+  .viz-env[data-track="gpuq"] .lane:not(.lane-gpuq),
+  .viz-env[data-track="scratch"] .lane:not(.lane-scratch),
+  .viz-env[data-track="quota"] .lane:not(.lane-quota) { opacity: 0.25; }
+
+  .viz-env-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .viz-env .viz-env-head figcaption { margin: 0; }
+  .viz-env-filter { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .viz-env-filter[hidden] { display: none; }
+  .viz-env-filter button {
+    padding: 0.18rem 0.6rem;
+    font: 500 0.76rem/1.5 var(--font-sans);
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .viz-env-filter button:hover { color: var(--text); background: var(--bg-hover); }
+  .viz-env-filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .viz-env-filter button[aria-pressed="true"] {
+    color: var(--accent);
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+  }
+  .viz-env-note {
+    margin: 0.65rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 820px) {
+    .viz-env svg.wide { display: none; }
+    .viz-env svg.narrow { display: block; max-width: 440px; margin: 0 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viz-env .lane { transition: none; }
+  }
+  @media print {
+    .viz-env { break-inside: avoid; }
+    .viz-env .lane { opacity: 1 !important; }
+    .viz-env-filter { display: none; }
+  }
   </style>
 </head>
 <body>
@@ -776,6 +1409,246 @@
             </tbody>
           </table>
         </div>
+        <figure class="viz-card viz-hw" id="viz-hw-figure">
+          <figcaption>Mjölnir (<code>wsserver1</code>) architecture and NVLink topology</figcaption>
+          <svg class="wide" viewBox="0 0 840 370" role="group" aria-label="Mjölnir (wsserver1) architecture: four NVIDIA H200 NVL GPUs joined pairwise by six NVLink NV6 links, above the shared host compute layer and three storage tiers.">
+            <g class="part" data-part="nvlink">
+              <rect class="hit" x="1" y="2" width="838" height="88" rx="6"/>
+              <text class="t-fabric" x="9" y="18">NVLink NV6 · all-to-all</text>
+              <text class="t-key" x="161" y="18">6 pairwise links</text>
+              <text class="t-strong" x="831" y="18" text-anchor="end">4× NVIDIA H200 NVL · ~561.6 GiB VRAM</text>
+              <g class="link l0 l3">
+                <path class="gap" d="M51 94V35H789V94"/><path class="wire" d="M51 94V35H789V94"/>
+                <circle class="port" cx="51" cy="94" r="2.5"/><circle class="port" cx="789" cy="94" r="2.5"/>
+                <text class="t-link" x="420" y="38.5" text-anchor="middle">0↔3</text>
+              </g>
+              <g class="link l0 l2">
+                <path class="gap" d="M99 94V49H527V94"/><path class="wire" d="M99 94V49H527V94"/>
+                <circle class="port" cx="99" cy="94" r="2.5"/><circle class="port" cx="527" cy="94" r="2.5"/>
+                <text class="t-link" x="206" y="52.5" text-anchor="middle">0↔2</text>
+              </g>
+              <g class="link l1 l3">
+                <path class="gap" d="M313 94V63H741V94"/><path class="wire" d="M313 94V63H741V94"/>
+                <circle class="port" cx="313" cy="94" r="2.5"/><circle class="port" cx="741" cy="94" r="2.5"/>
+                <text class="t-link" x="634" y="66.5" text-anchor="middle">1↔3</text>
+              </g>
+              <g class="link l0 l1">
+                <path class="gap" d="M147 94V77H265V94"/><path class="wire" d="M147 94V77H265V94"/>
+                <circle class="port" cx="147" cy="94" r="2.5"/><circle class="port" cx="265" cy="94" r="2.5"/>
+                <text class="t-link" x="206" y="80.5" text-anchor="middle">0↔1</text>
+              </g>
+              <g class="link l1 l2">
+                <path class="gap" d="M361 94V77H479V94"/><path class="wire" d="M361 94V77H479V94"/>
+                <circle class="port" cx="361" cy="94" r="2.5"/><circle class="port" cx="479" cy="94" r="2.5"/>
+                <text class="t-link" x="420" y="80.5" text-anchor="middle">1↔2</text>
+              </g>
+              <g class="link l2 l3">
+                <path class="gap" d="M575 94V77H693V94"/><path class="wire" d="M575 94V77H693V94"/>
+                <circle class="port" cx="575" cy="94" r="2.5"/><circle class="port" cx="693" cy="94" r="2.5"/>
+                <text class="t-link" x="634" y="80.5" text-anchor="middle">2↔3</text>
+              </g>
+            </g>
+            <path class="conn" d="M99 206V228M313 206V228M527 206V228M741 206V228"/>
+            <text class="t-note" x="420" y="221" text-anchor="middle">Jobs see only their allocated cards</text>
+            <g class="part" data-part="gpu0">
+              <rect class="box" x="1" y="94" width="196" height="112" rx="6"/>
+              <text class="t-title" x="13" y="113">GPU 0</text>
+              <text class="t-key" x="185" y="113" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M13 122H185"/>
+              <text class="t-key" x="13" y="137">Memory</text><text class="t-val" x="185" y="137" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="13" y="152">Bandwidth</text><text class="t-val" x="185" y="152" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="13" y="167">Compute</text><text class="t-val" x="185" y="167" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="13" y="182">Arch</text><text class="t-val" x="185" y="182" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="13" y="197">Tensor</text><text class="t-val" x="185" y="197" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu1">
+              <rect class="box" x="215" y="94" width="196" height="112" rx="6"/>
+              <text class="t-title" x="227" y="113">GPU 1</text>
+              <text class="t-key" x="399" y="113" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M227 122H399"/>
+              <text class="t-key" x="227" y="137">Memory</text><text class="t-val" x="399" y="137" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="227" y="152">Bandwidth</text><text class="t-val" x="399" y="152" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="227" y="167">Compute</text><text class="t-val" x="399" y="167" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="227" y="182">Arch</text><text class="t-val" x="399" y="182" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="227" y="197">Tensor</text><text class="t-val" x="399" y="197" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu2">
+              <rect class="box" x="429" y="94" width="196" height="112" rx="6"/>
+              <text class="t-title" x="441" y="113">GPU 2</text>
+              <text class="t-key" x="613" y="113" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M441 122H613"/>
+              <text class="t-key" x="441" y="137">Memory</text><text class="t-val" x="613" y="137" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="441" y="152">Bandwidth</text><text class="t-val" x="613" y="152" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="441" y="167">Compute</text><text class="t-val" x="613" y="167" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="441" y="182">Arch</text><text class="t-val" x="613" y="182" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="441" y="197">Tensor</text><text class="t-val" x="613" y="197" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu3">
+              <rect class="box" x="643" y="94" width="196" height="112" rx="6"/>
+              <text class="t-title" x="655" y="113">GPU 3</text>
+              <text class="t-key" x="827" y="113" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M655 122H827"/>
+              <text class="t-key" x="655" y="137">Memory</text><text class="t-val" x="827" y="137" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="655" y="152">Bandwidth</text><text class="t-val" x="827" y="152" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="655" y="167">Compute</text><text class="t-val" x="827" y="167" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="655" y="182">Arch</text><text class="t-val" x="827" y="182" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="655" y="197">Tensor</text><text class="t-val" x="827" y="197" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="host">
+              <rect class="box" x="1" y="228" width="838" height="50" rx="6"/>
+              <text class="t-title" x="13" y="249">Host compute</text><text class="t-key" x="13" y="266">Mjölnir · wsserver1</text>
+              <path class="rule" d="M146 238V268M292 238V268M420 238V268M572 238V268"/>
+              <text class="t-strong" x="162" y="249">256 logical CPUs</text><text class="t-key" x="162" y="266">Shared by all users</text>
+              <text class="t-strong" x="308" y="249">755 GiB RAM</text><text class="t-key" x="308" y="266">System memory</text>
+              <text class="t-strong" x="436" y="249">Ubuntu 24.04 LTS</text><text class="t-key" x="436" y="266">Operating system</text>
+              <text class="t-path" x="588" y="249">gpuqd + gpuq.slice</text><text class="t-key" x="588" y="266">systemd closed device confinement</text>
+            </g>
+            <path class="conn" d="M136 278V302M420 278V302M704 278V302"/>
+            <text class="t-note" x="9" y="294">Storage tiers</text>
+            <g class="part tier-home" data-part="home">
+              <rect class="box" x="1" y="302" width="270" height="62" rx="6"/>
+              <rect class="stripe" x="9" y="312" width="3" height="42" rx="1.5"/>
+              <text class="t-path" x="21" y="322">~</text>
+              <text class="t-key" x="259" y="322" text-anchor="end">Home</text>
+              <text class="t-strong" x="21" y="339">90 GiB soft / 100 GiB hard</text>
+              <text class="t-key" x="21" y="355">Not auto-cleaned</text>
+            </g>
+            <g class="part tier-scratch" data-part="scratch">
+              <rect class="box" x="285" y="302" width="270" height="62" rx="6"/>
+              <rect class="stripe" x="293" y="312" width="3" height="42" rx="1.5"/>
+              <text class="t-path" x="305" y="322">/scratch</text>
+              <text class="t-key" x="543" y="322" text-anchor="end">Scratch</text>
+              <text class="t-strong" x="305" y="339">180-day retention</text>
+              <text class="t-key" x="305" y="355">Cleaned after 180 days unused</text>
+            </g>
+            <g class="part tier-datasets" data-part="datasets">
+              <rect class="box" x="569" y="302" width="270" height="62" rx="6"/>
+              <rect class="stripe" x="577" y="312" width="3" height="42" rx="1.5"/>
+              <text class="t-path" x="589" y="322">/scratch/datasets/</text>
+              <text class="t-key" x="827" y="322" text-anchor="end">Shared data</text>
+              <text class="t-strong" x="589" y="339">Exempt</text>
+              <text class="t-key" x="589" y="355">Never auto-cleaned</text>
+            </g>
+          </svg>
+          <svg class="narrow" viewBox="0 0 336 719" role="group" aria-label="Mjölnir (wsserver1) architecture: four NVIDIA H200 NVL GPUs joined pairwise by six NVLink NV6 links, above the shared host compute layer and three storage tiers.">
+            <text class="t-strong" x="4" y="14">4× NVIDIA H200 NVL</text><text class="t-strong" x="332" y="14" text-anchor="end">~561.6 GiB VRAM</text>
+            <g class="part" data-part="nvlink">
+              <rect class="hit" x="1" y="161" width="334" height="102" rx="6"/>
+              <text class="t-fabric" x="4" y="34">NVLink NV6 · all-to-all</text><text class="t-key" x="332" y="34" text-anchor="end">6 pairwise links</text>
+              <g class="link l0 l2">
+                <path class="gap" d="M32 160V264"/><path class="wire" d="M32 160V264"/>
+                <circle class="port" cx="32" cy="160" r="2.5"/><circle class="port" cx="32" cy="264" r="2.5"/>
+                <text class="t-link" x="32" y="215.5" text-anchor="middle">0↔2</text>
+              </g>
+              <g class="link l1 l3">
+                <path class="gap" d="M304 160V264"/><path class="wire" d="M304 160V264"/>
+                <circle class="port" cx="304" cy="160" r="2.5"/><circle class="port" cx="304" cy="264" r="2.5"/>
+                <text class="t-link" x="304" y="215.5" text-anchor="middle">1↔3</text>
+              </g>
+              <g class="link l0 l3">
+                <path class="gap" d="M80 160L256 264"/><path class="wire" d="M80 160L256 264"/>
+                <circle class="port" cx="80" cy="160" r="2.5"/><circle class="port" cx="256" cy="264" r="2.5"/>
+                <text class="t-link" x="124" y="189.5" text-anchor="middle">0↔3</text>
+              </g>
+              <g class="link l1 l2">
+                <path class="gap" d="M256 160L80 264"/><path class="wire" d="M256 160L80 264"/>
+                <circle class="port" cx="256" cy="160" r="2.5"/><circle class="port" cx="80" cy="264" r="2.5"/>
+                <text class="t-link" x="212" y="189.5" text-anchor="middle">1↔2</text>
+              </g>
+              <g class="link l0 l1">
+                <path class="gap" d="M128 160V176H208V160"/><path class="wire" d="M128 160V176H208V160"/>
+                <circle class="port" cx="128" cy="160" r="2.5"/><circle class="port" cx="208" cy="160" r="2.5"/>
+                <text class="t-link" x="168" y="179.5" text-anchor="middle">0↔1</text>
+              </g>
+              <g class="link l2 l3">
+                <path class="gap" d="M128 264V248H208V264"/><path class="wire" d="M128 264V248H208V264"/>
+                <circle class="port" cx="128" cy="264" r="2.5"/><circle class="port" cx="208" cy="264" r="2.5"/>
+                <text class="t-link" x="168" y="251.5" text-anchor="middle">2↔3</text>
+              </g>
+            </g>
+            <path class="conn" d="M32 376V402M304 376V402"/>
+            <text class="t-note" x="168" y="393" text-anchor="middle">Jobs see only their allocated cards</text>
+            <g class="part" data-part="gpu0">
+              <rect class="box" x="1" y="48" width="162" height="112" rx="6"/>
+              <text class="t-title" x="10" y="67">GPU 0</text>
+              <text class="t-key" x="154" y="67" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M10 76H154"/>
+              <text class="t-key" x="10" y="91">Memory</text><text class="t-val" x="154" y="91" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="10" y="106">Bandwidth</text><text class="t-val" x="154" y="106" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="10" y="121">Compute</text><text class="t-val" x="154" y="121" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="10" y="136">Arch</text><text class="t-val" x="154" y="136" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="10" y="151">Tensor</text><text class="t-val" x="154" y="151" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu1">
+              <rect class="box" x="173" y="48" width="162" height="112" rx="6"/>
+              <text class="t-title" x="182" y="67">GPU 1</text>
+              <text class="t-key" x="326" y="67" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M182 76H326"/>
+              <text class="t-key" x="182" y="91">Memory</text><text class="t-val" x="326" y="91" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="182" y="106">Bandwidth</text><text class="t-val" x="326" y="106" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="182" y="121">Compute</text><text class="t-val" x="326" y="121" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="182" y="136">Arch</text><text class="t-val" x="326" y="136" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="182" y="151">Tensor</text><text class="t-val" x="326" y="151" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu2">
+              <rect class="box" x="1" y="264" width="162" height="112" rx="6"/>
+              <text class="t-title" x="10" y="283">GPU 2</text>
+              <text class="t-key" x="154" y="283" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M10 292H154"/>
+              <text class="t-key" x="10" y="307">Memory</text><text class="t-val" x="154" y="307" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="10" y="322">Bandwidth</text><text class="t-val" x="154" y="322" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="10" y="337">Compute</text><text class="t-val" x="154" y="337" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="10" y="352">Arch</text><text class="t-val" x="154" y="352" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="10" y="367">Tensor</text><text class="t-val" x="154" y="367" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="gpu3">
+              <rect class="box" x="173" y="264" width="162" height="112" rx="6"/>
+              <text class="t-title" x="182" y="283">GPU 3</text>
+              <text class="t-key" x="326" y="283" text-anchor="end">H200 NVL</text>
+              <path class="rule" d="M182 292H326"/>
+              <text class="t-key" x="182" y="307">Memory</text><text class="t-val" x="326" y="307" text-anchor="end">140.4 GiB HBM3e</text>
+              <text class="t-key" x="182" y="322">Bandwidth</text><text class="t-val" x="326" y="322" text-anchor="end">4,800 GB/s</text>
+              <text class="t-key" x="182" y="337">Compute</text><text class="t-val" x="326" y="337" text-anchor="end">132 SMs</text>
+              <text class="t-key" x="182" y="352">Arch</text><text class="t-val" x="326" y="352" text-anchor="end">CC 9.0 (Hopper)</text>
+              <text class="t-key" x="182" y="367">Tensor</text><text class="t-val" x="326" y="367" text-anchor="end">~836 TFLOP/s BF16</text>
+            </g>
+            <g class="part" data-part="host">
+              <rect class="box" x="1" y="402" width="334" height="98" rx="6"/>
+              <text class="t-title" x="13" y="422">Host compute</text><text class="t-key" x="323" y="422" text-anchor="end">Mjölnir · wsserver1</text>
+              <path class="rule" d="M13 431H323"/>
+              <text class="t-strong" x="13" y="448">256 logical CPUs</text><text class="t-strong" x="168" y="448">755 GiB RAM</text>
+              <text class="t-strong" x="13" y="466">Ubuntu 24.04 LTS</text><text class="t-path" x="168" y="466">gpuqd + gpuq.slice</text>
+              <text class="t-key" x="13" y="486">systemd closed device confinement</text>
+            </g>
+            <path class="conn" d="M168 500V526"/>
+            <text class="t-note" x="8" y="517">Storage tiers</text>
+            <g class="part tier-home" data-part="home">
+              <rect class="box" x="1" y="526" width="334" height="60" rx="6"/>
+              <rect class="stripe" x="9" y="536" width="3" height="40" rx="1.5"/>
+              <text class="t-path" x="21" y="546">~</text>
+              <text class="t-key" x="323" y="546" text-anchor="end">Home</text>
+              <text class="t-strong" x="21" y="563">90 GiB soft / 100 GiB hard</text>
+              <text class="t-key" x="21" y="579">Not auto-cleaned</text>
+            </g>
+            <g class="part tier-scratch" data-part="scratch">
+              <rect class="box" x="1" y="592" width="334" height="60" rx="6"/>
+              <rect class="stripe" x="9" y="602" width="3" height="40" rx="1.5"/>
+              <text class="t-path" x="21" y="612">/scratch</text>
+              <text class="t-key" x="323" y="612" text-anchor="end">Scratch</text>
+              <text class="t-strong" x="21" y="629">180-day retention</text>
+              <text class="t-key" x="21" y="645">Cleaned after 180 days unused</text>
+            </g>
+            <g class="part tier-datasets" data-part="datasets">
+              <rect class="box" x="1" y="658" width="334" height="60" rx="6"/>
+              <rect class="stripe" x="9" y="668" width="3" height="40" rx="1.5"/>
+              <text class="t-path" x="21" y="678">/scratch/datasets/</text>
+              <text class="t-key" x="323" y="678" text-anchor="end">Shared data</text>
+              <text class="t-strong" x="21" y="695">Exempt</text>
+              <text class="t-key" x="21" y="711">Never auto-cleaned</text>
+            </g>
+          </svg>
+          <p class="readout" id="viz-hw-readout" aria-live="polite" hidden></p>
+        </figure>
         <p>Always treat live <code>nvidia-smi</code> output as authoritative for the current driver version and CUDA runtime.</p>
 
         <h3 id="hopper">The Hopper (NUS) <a class="anchor-link" href="#hopper" aria-label="Link to The Hopper">#</a></h3>
@@ -886,6 +1759,342 @@ gpuq submit -- python train.py</code></pre>
           </li>
         </ul>
 
+        <figure class="viz-card viz-gpuq" id="viz-gpuq-rules">
+          <figcaption>How <code>gpuqd</code> orders the queue</figcaption>
+          <p>On every pass, each queued job gets the first tier it matches. Lower tier numbers go first.</p>
+          <ol class="tiers">
+            <li class="t0">
+              <span class="num">0</span>
+              <div><p class="tier-name">Join your own card with <code>--devices</code></p><p>Skips the queue and waits only for VRAM room: at least 2 GB free, or your <code>-m</code> value if higher.</p></div>
+              <p class="key">Within tier: <b>submission time</b></p>
+            </li>
+            <li class="t1">
+              <span class="num">1</span>
+              <div><p class="tier-name">Multi-card promise</p><p>A <code>2+</code> GPU job keeps its reservation across passes, so lighter 1-GPU arrivals cannot take the cards it is collecting.</p></div>
+              <p class="key">Within tier: <b>promise order</b></p>
+            </li>
+            <li class="t2">
+              <span class="num">2</span>
+              <div><p class="tier-name">8-hour starvation protection</p><p>The oldest queued job of a user who holds no cards, once it has waited 8 hours.</p></div>
+              <p class="key">Within tier: <b>submission time</b></p>
+            </li>
+            <li class="t3">
+              <span class="num">3</span>
+              <div><p class="tier-name">Decayed fair-share</p><p>Everything else. The user with the fewest recent card-hours goes first. Each past card-hour loses half its weight every 7 days (168 h).</p></div>
+              <div class="key">
+                <p>Within tier: <b>decayed card-hours</b>, then submission time, then job ID</p>
+                <svg class="decay" viewBox="0 0 290 130" role="img" aria-label="Weight of a past card-hour by age: 100% today, 50% after 7 days, 25% after 14 days, 12.5% after 21 days.">
+                  <path class="grid" d="M34 55H282M34 12H282"/><path class="axis" d="M34 98H282"/>
+                  <text class="s-m end" x="28" y="102">0%</text>
+                  <text class="s-m end" x="28" y="59">50%</text>
+                  <text class="s-m end" x="28" y="16">100%</text>
+                  <path class="area" d="M34 12L39.5 16.2L45 20.1L50.5 23.9L56 27.5L61.5 30.9L67 34.1L72.5 37.2L78 40.1L83.5 42.9L89 45.6L94.5 48.1L100 50.5L105.5 52.8L111 55L116.5 57.1L122 59.1L127.5 60.9L133 62.7L138.5 64.4L144 66.1L149.5 67.6L155 69.1L160.5 70.5L166 71.8L171.5 73.1L177 74.3L182.5 75.4L188 76.5L193.5 77.5L199 78.5L204.5 79.5L210 80.4L215.5 81.2L221 82L226.5 82.8L232 83.5L237.5 84.2L243 84.9L248.5 85.5L254 86.1L259.5 86.7L265 87.2L270.5 87.8L276 88.3L281.5 88.7V98H34Z"/><path class="w w3" d="M34 12L39.5 16.2L45 20.1L50.5 23.9L56 27.5L61.5 30.9L67 34.1L72.5 37.2L78 40.1L83.5 42.9L89 45.6L94.5 48.1L100 50.5L105.5 52.8L111 55L116.5 57.1L122 59.1L127.5 60.9L133 62.7L138.5 64.4L144 66.1L149.5 67.6L155 69.1L160.5 70.5L166 71.8L171.5 73.1L177 74.3L182.5 75.4L188 76.5L193.5 77.5L199 78.5L204.5 79.5L210 80.4L215.5 81.2L221 82L226.5 82.8L232 83.5L237.5 84.2L243 84.9L248.5 85.5L254 86.1L259.5 86.7L265 87.2L270.5 87.8L276 88.3L281.5 88.7"/>
+                  <text class="s-b halo" x="43" y="16">100%</text>
+                  <circle class="d3 ring" cx="34" cy="12" r="5"/>
+                  <text class="s-m" x="34" y="114">today</text>
+                  <text class="s-b halo" x="115" y="47">50%</text>
+                  <circle class="d3 ring" cx="111" cy="55" r="5"/>
+                  <text class="s-m mid" x="111" y="114">day 7</text>
+                  <text class="s-b halo" x="192" y="68.5">25%</text>
+                  <circle class="d3 ring" cx="188" cy="76.5" r="5"/>
+                  <text class="s-m mid" x="188" y="114">day 14</text>
+                  <text class="s-b mid halo" x="268" y="78.2">12.5%</text>
+                  <circle class="d3 ring" cx="265" cy="87.2" r="5"/>
+                  <text class="s-m mid" x="265" y="114">day 21</text>
+                </svg>
+              </div>
+            </li>
+          </ol>
+
+          <div class="part">
+            <p class="part-title">Example timelines on four GPUs</p>
+            <p>Each job belongs to a different user. “80 h used” means that user has 80 decayed card-hours.</p>
+            <div class="seg" id="viz-gpuq-seg" role="group" aria-label="Scheduling scenario" hidden>
+              <button type="button" data-scene="fair" aria-pressed="true">Fair-Share Order</button>
+              <button type="button" data-scene="promise" aria-pressed="false">Multi-Card Promise</button>
+              <button type="button" data-scene="fifo" aria-pressed="false">8h Starvation FIFO</button>
+            </div>
+            <div aria-live="polite">
+              <p class="why" data-scene="fair">GPU 1 frees at 8 h and goes to B, because B's user has 2 recent card-hours against 80 for A's user, and arrival time only breaks ties.</p>
+              <p class="why" data-scene="promise" hidden>GPU 0 is idle when B arrives at 7 h, but it is reserved for A's 2-GPU job until GPU 1 finishes, so B waits despite lower usage.</p>
+              <p class="why" data-scene="fifo" hidden>C has waited over 8 h and its user holds no GPUs, so it starts ahead of B's lighter user; A's promise still goes first.</p>
+            </div>
+            <div data-scene="fair">
+              <svg class="wide" viewBox="0 0 840 254" role="img" aria-label="Job A, whose user has 80 recent card-hours, queues at 4 h. Job B, whose user has 2, queues at 6 h. GPU 1 frees at 8 h and starts B; GPU 3 frees at 11 h and starts A.">
+                <defs><pattern id="viz-gpuq-hatch-fair-w" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M150 40V232M285.2 40V232M420.4 40V232M555.6 40V232M690.8 40V232M826 40V232"/>
+                <circle class="d3" cx="285.2" cy="63" r="3.5"/>
+                <path class="w w3" d="M285.2 63H521.8"/>
+                <path class="d3" d="M514.8 58.5L521.8 63L514.8 67.5Z"/>
+                <circle class="d3" cx="352.8" cy="89" r="3.5"/>
+                <path class="w w3" d="M352.8 89H420.4"/>
+                <path class="d3" d="M413.4 84.5L420.4 89L413.4 93.5Z"/>
+                <path class="axis" d="M1 110H826"/>
+                <rect class="busy" x="150" y="116" width="676" height="20" rx="3"/>
+                <rect class="busy" x="150" y="144" width="269.4" height="20" rx="3"/>
+                <rect class="busy" x="150" y="172" width="676" height="20" rx="3"/>
+                <rect class="busy" x="150" y="200" width="370.8" height="20" rx="3"/>
+                <path class="moment" d="M420.4 28V232"/>
+                <rect class="bar f3" x="421.4" y="144" width="404.6" height="20" rx="3"/>
+                <rect class="bar f3" x="522.8" y="200" width="303.2" height="20" rx="3"/>
+                <text class="s-b" x="2" y="67">A</text><text class="s-m" x="19" y="67">1 GPU · 80 h used</text>
+                <text class="halo" x="527.8" y="67">starts on GPU 3</text>
+                <text class="s-b" x="2" y="93">B</text><text class="s-m" x="19" y="93">1 GPU · 2 h used</text>
+                <text class="halo" x="426.4" y="93">starts on GPU 1</text>
+                <text class="s-b" x="2" y="130">GPU 0</text>
+                <text class="s-b" x="2" y="158">GPU 1</text>
+                <text class="s-b" x="430.4" y="158.5">Job B</text>
+                <text class="s-b" x="2" y="186">GPU 2</text>
+                <text class="s-b" x="2" y="214">GPU 3</text>
+                <text class="s-b" x="531.8" y="214.5">Job A</text>
+                <text class="s-b mid" x="420.4" y="22">8 h: GPU 1 frees</text>
+                <path class="axis" d="M150 232H826"/>
+                <text class="s-m" x="150" y="248">0 h</text>
+                <text class="s-m mid" x="285.2" y="248">4 h</text>
+                <text class="s-m mid" x="420.4" y="248">8 h</text>
+                <text class="s-m mid" x="555.6" y="248">12 h</text>
+                <text class="s-m mid" x="690.8" y="248">16 h</text>
+                <text class="s-m end" x="826" y="248">20 h</text>
+              </svg>
+              <svg class="narrow" viewBox="0 0 336 276" role="img" aria-label="Job A, whose user has 80 recent card-hours, queues at 4 h. Job B, whose user has 2, queues at 6 h. GPU 1 frees at 8 h and starts B; GPU 3 frees at 11 h and starts A.">
+                <defs><pattern id="viz-gpuq-hatch-fair-n" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M48 40V254M103.6 40V254M159.2 40V254M214.8 40V254M270.4 40V254M326 40V254"/>
+                <circle class="d3" cx="103.6" cy="77" r="3.5"/>
+                <path class="w w3" d="M103.6 77H200.9"/>
+                <path class="d3" d="M193.9 72.5L200.9 77L193.9 81.5Z"/>
+                <circle class="d3" cx="131.4" cy="115" r="3.5"/>
+                <path class="w w3" d="M131.4 115H159.2"/>
+                <path class="d3" d="M152.2 110.5L159.2 115L152.2 119.5Z"/>
+                <path class="axis" d="M1 132H326"/>
+                <rect class="busy" x="48" y="138" width="278" height="20" rx="3"/>
+                <rect class="busy" x="48" y="166" width="110.2" height="20" rx="3"/>
+                <rect class="busy" x="48" y="194" width="278" height="20" rx="3"/>
+                <rect class="busy" x="48" y="222" width="151.9" height="20" rx="3"/>
+                <path class="moment" d="M159.2 28V254"/>
+                <rect class="bar f3" x="160.2" y="166" width="165.8" height="20" rx="3"/>
+                <rect class="bar f3" x="201.9" y="222" width="124.1" height="20" rx="3"/>
+                <text class="s-b" x="2" y="81">Job A</text>
+                <text class="halo" x="206.9" y="81">GPU 3</text>
+                <text class="s-m halo" x="52" y="67">1 GPU · 80 h used</text>
+                <text class="s-b" x="2" y="119">Job B</text>
+                <text class="halo" x="165.2" y="119">GPU 1</text>
+                <text class="s-m halo" x="52" y="105">1 GPU · 2 h used</text>
+                <text class="s-b" x="2" y="152">GPU 0</text>
+                <text class="s-b" x="2" y="180">GPU 1</text>
+                <text class="s-b" x="169.2" y="180.5">Job B</text>
+                <text class="s-b" x="2" y="208">GPU 2</text>
+                <text class="s-b" x="2" y="236">GPU 3</text>
+                <text class="s-b" x="210.9" y="236.5">Job A</text>
+                <text class="s-b mid" x="159.2" y="22">8 h: GPU 1 frees</text>
+                <path class="axis" d="M48 254H326"/>
+                <text class="s-m" x="48" y="270">0 h</text>
+                <text class="s-m mid" x="103.6" y="270">4 h</text>
+                <text class="s-m mid" x="159.2" y="270">8 h</text>
+                <text class="s-m mid" x="214.8" y="270">12 h</text>
+                <text class="s-m mid" x="270.4" y="270">16 h</text>
+                <text class="s-m end" x="326" y="270">20 h</text>
+              </svg>
+            </div>
+            <div data-scene="promise" hidden>
+              <svg class="wide" viewBox="0 0 840 254" role="img" aria-label="Job A needs 2 GPUs and queues at 3 h. GPU 0 frees at 5 h and is reserved for A. Job B needs 1 GPU and arrives at 7 h but waits. GPU 1 frees at 10 h and A starts on GPUs 0 and 1. GPU 3 frees at 13 h and starts B.">
+                <defs><pattern id="viz-gpuq-hatch-promise-w" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M150 40V232M285.2 40V232M420.4 40V232M555.6 40V232M690.8 40V232M826 40V232"/>
+                <circle class="d1" cx="251.4" cy="63" r="3.5"/>
+                <path class="w w1" d="M251.4 63H488"/>
+                <path class="d1" d="M481 58.5L488 63L481 67.5Z"/>
+                <circle class="d3" cx="386.6" cy="89" r="3.5"/>
+                <path class="w w3" d="M386.6 89H589.4"/>
+                <path class="d3" d="M582.4 84.5L589.4 89L582.4 93.5Z"/>
+                <path class="axis" d="M1 110H826"/>
+                <rect class="busy" x="150" y="116" width="168" height="20" rx="3"/>
+                <rect class="held" fill="url(#viz-gpuq-hatch-promise-w)" x="320" y="116" width="167" height="20" rx="3"/>
+                <rect class="busy" x="150" y="144" width="337" height="20" rx="3"/>
+                <rect class="busy" x="150" y="172" width="676" height="20" rx="3"/>
+                <rect class="busy" x="150" y="200" width="438.4" height="20" rx="3"/>
+                <path class="moment" d="M386.6 28V232"/>
+                <rect class="bar f1" x="489" y="116" width="337" height="20" rx="3"/>
+                <rect class="bar f1" x="489" y="144" width="337" height="20" rx="3"/>
+                <rect class="bar f3" x="590.4" y="200" width="235.6" height="20" rx="3"/>
+                <text class="s-b" x="2" y="67">A</text><text class="s-m" x="19" y="67">2 GPUs · 40 h used</text>
+                <text class="halo" x="494" y="67">starts on GPUs 0, 1</text>
+                <text class="s-b" x="2" y="93">B</text><text class="s-m" x="19" y="93">1 GPU · 2 h used</text>
+                <text class="halo" x="595.4" y="93">starts on GPU 3</text>
+                <text class="s-b" x="2" y="130">GPU 0</text>
+                <text class="mid halo" x="403.5" y="130">reserved for A</text>
+                <text class="s-b" x="498" y="130.5">Job A</text>
+                <text class="s-b" x="2" y="158">GPU 1</text>
+                <text class="s-b" x="498" y="158.5">Job A</text>
+                <text class="s-b" x="2" y="186">GPU 2</text>
+                <text class="s-b" x="2" y="214">GPU 3</text>
+                <text class="s-b" x="599.4" y="214.5">Job B</text>
+                <text class="s-b mid" x="386.6" y="22">7 h: B arrives</text>
+                <path class="axis" d="M150 232H826"/>
+                <text class="s-m" x="150" y="248">0 h</text>
+                <text class="s-m mid" x="285.2" y="248">4 h</text>
+                <text class="s-m mid" x="420.4" y="248">8 h</text>
+                <text class="s-m mid" x="555.6" y="248">12 h</text>
+                <text class="s-m mid" x="690.8" y="248">16 h</text>
+                <text class="s-m end" x="826" y="248">20 h</text>
+              </svg>
+              <svg class="narrow" viewBox="0 0 336 276" role="img" aria-label="Job A needs 2 GPUs and queues at 3 h. GPU 0 frees at 5 h and is reserved for A. Job B needs 1 GPU and arrives at 7 h but waits. GPU 1 frees at 10 h and A starts on GPUs 0 and 1. GPU 3 frees at 13 h and starts B.">
+                <defs><pattern id="viz-gpuq-hatch-promise-n" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M48 40V254M103.6 40V254M159.2 40V254M214.8 40V254M270.4 40V254M326 40V254"/>
+                <circle class="d1" cx="89.7" cy="77" r="3.5"/>
+                <path class="w w1" d="M89.7 77H187"/>
+                <path class="d1" d="M180 72.5L187 77L180 81.5Z"/>
+                <circle class="d3" cx="145.3" cy="115" r="3.5"/>
+                <path class="w w3" d="M145.3 115H228.7"/>
+                <path class="d3" d="M221.7 110.5L228.7 115L221.7 119.5Z"/>
+                <path class="axis" d="M1 132H326"/>
+                <rect class="busy" x="48" y="138" width="68.5" height="20" rx="3"/>
+                <rect class="held" fill="url(#viz-gpuq-hatch-promise-n)" x="118.5" y="138" width="67.5" height="20" rx="3"/>
+                <rect class="busy" x="48" y="166" width="138" height="20" rx="3"/>
+                <rect class="busy" x="48" y="194" width="278" height="20" rx="3"/>
+                <rect class="busy" x="48" y="222" width="179.7" height="20" rx="3"/>
+                <path class="moment" d="M145.3 28V254"/>
+                <rect class="bar f1" x="188" y="138" width="138" height="20" rx="3"/>
+                <rect class="bar f1" x="188" y="166" width="138" height="20" rx="3"/>
+                <rect class="bar f3" x="229.7" y="222" width="96.3" height="20" rx="3"/>
+                <text class="s-b" x="2" y="81">Job A</text>
+                <text class="halo" x="193" y="81">GPUs 0, 1</text>
+                <text class="s-m halo" x="52" y="67">2 GPUs · 40 h used</text>
+                <text class="s-b" x="2" y="119">Job B</text>
+                <text class="halo" x="234.7" y="119">GPU 3</text>
+                <text class="s-m halo" x="52" y="105">1 GPU · 2 h used</text>
+                <text class="s-b" x="2" y="152">GPU 0</text>
+                <text class="mid halo" x="152.2" y="152">reserved</text>
+                <text class="s-b" x="197" y="152.5">Job A</text>
+                <text class="s-b" x="2" y="180">GPU 1</text>
+                <text class="s-b" x="197" y="180.5">Job A</text>
+                <text class="s-b" x="2" y="208">GPU 2</text>
+                <text class="s-b" x="2" y="236">GPU 3</text>
+                <text class="s-b" x="238.7" y="236.5">Job B</text>
+                <text class="s-b mid" x="145.3" y="22">7 h: B arrives</text>
+                <path class="axis" d="M48 254H326"/>
+                <text class="s-m" x="48" y="270">0 h</text>
+                <text class="s-m mid" x="103.6" y="270">4 h</text>
+                <text class="s-m mid" x="159.2" y="270">8 h</text>
+                <text class="s-m mid" x="214.8" y="270">12 h</text>
+                <text class="s-m mid" x="270.4" y="270">16 h</text>
+                <text class="s-m end" x="326" y="270">20 h</text>
+              </svg>
+            </div>
+            <div data-scene="fifo" hidden>
+              <svg class="wide" viewBox="0 0 840 280" role="img" aria-label="Job C queues at 1 h, needs 1 GPU, and its user holds no GPUs. Job A needs 2 GPUs, queues at 2 h and holds the multi-card promise. Job B arrives at 8 h with the lowest usage. C is promoted at 9 h. A starts on GPUs 0 and 1 at 10 h, C starts on GPU 2 at 12 h, and B starts on GPU 3 at 15 h.">
+                <defs><pattern id="viz-gpuq-hatch-fifo-w" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M150 40V258M285.2 40V258M420.4 40V258M555.6 40V258M690.8 40V258M826 40V258"/>
+                <circle class="d3" cx="183.8" cy="63" r="3.5"/>
+                <path class="w w3" d="M183.8 63H454.2"/>
+                <path class="w w2" d="M454.2 63H555.6"/>
+                <circle class="d2 ring" cx="454.2" cy="63" r="5"/>
+                <path class="d2" d="M548.6 58.5L555.6 63L548.6 67.5Z"/>
+                <circle class="d1" cx="217.6" cy="89" r="3.5"/>
+                <path class="w w1" d="M217.6 89H488"/>
+                <path class="d1" d="M481 84.5L488 89L481 93.5Z"/>
+                <circle class="d3" cx="420.4" cy="115" r="3.5"/>
+                <path class="w w3" d="M420.4 115H657"/>
+                <path class="d3" d="M650 110.5L657 115L650 119.5Z"/>
+                <path class="axis" d="M1 136H826"/>
+                <rect class="busy" x="150" y="142" width="201.8" height="20" rx="3"/>
+                <rect class="held" fill="url(#viz-gpuq-hatch-fifo-w)" x="353.8" y="142" width="133.2" height="20" rx="3"/>
+                <rect class="busy" x="150" y="170" width="337" height="20" rx="3"/>
+                <rect class="busy" x="150" y="198" width="404.6" height="20" rx="3"/>
+                <rect class="busy" x="150" y="226" width="506" height="20" rx="3"/>
+                <path class="moment" d="M555.6 28V258"/>
+                <rect class="bar f1" x="489" y="142" width="337" height="20" rx="3"/>
+                <rect class="bar f1" x="489" y="170" width="337" height="20" rx="3"/>
+                <rect class="bar f2" x="556.6" y="198" width="269.4" height="20" rx="3"/>
+                <rect class="bar f3" x="658" y="226" width="168" height="20" rx="3"/>
+                <text class="s-b" x="2" y="67">C</text><text class="s-m" x="19" y="67">1 GPU · 30 h used</text>
+                <text class="mid halo" x="454.2" y="55">8 h waited</text>
+                <text class="halo" x="561.6" y="67">starts on GPU 2</text>
+                <text class="s-b" x="2" y="93">A</text><text class="s-m" x="19" y="93">2 GPUs · 10 h used</text>
+                <text class="halo" x="494" y="93">starts on GPUs 0, 1</text>
+                <text class="s-b" x="2" y="119">B</text><text class="s-m" x="19" y="119">1 GPU · 1 h used</text>
+                <text class="halo" x="663" y="119">starts on GPU 3</text>
+                <text class="s-b" x="2" y="156">GPU 0</text>
+                <text class="mid halo" x="420.4" y="156">reserved for A</text>
+                <text class="s-b" x="498" y="156.5">Job A</text>
+                <text class="s-b" x="2" y="184">GPU 1</text>
+                <text class="s-b" x="498" y="184.5">Job A</text>
+                <text class="s-b" x="2" y="212">GPU 2</text>
+                <text class="s-b" x="565.6" y="212.5">Job C</text>
+                <text class="s-b" x="2" y="240">GPU 3</text>
+                <text class="s-b" x="667" y="240.5">Job B</text>
+                <text class="s-b mid" x="555.6" y="22">12 h: GPU 2 frees</text>
+                <path class="axis" d="M150 258H826"/>
+                <text class="s-m" x="150" y="274">0 h</text>
+                <text class="s-m mid" x="285.2" y="274">4 h</text>
+                <text class="s-m mid" x="420.4" y="274">8 h</text>
+                <text class="s-m mid" x="555.6" y="274">12 h</text>
+                <text class="s-m mid" x="690.8" y="274">16 h</text>
+                <text class="s-m end" x="826" y="274">20 h</text>
+              </svg>
+              <svg class="narrow" viewBox="0 0 336 314" role="img" aria-label="Job C queues at 1 h, needs 1 GPU, and its user holds no GPUs. Job A needs 2 GPUs, queues at 2 h and holds the multi-card promise. Job B arrives at 8 h with the lowest usage. C is promoted at 9 h. A starts on GPUs 0 and 1 at 10 h, C starts on GPU 2 at 12 h, and B starts on GPU 3 at 15 h.">
+                <defs><pattern id="viz-gpuq-hatch-fifo-n" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch" d="M0 0V7"/></pattern></defs>
+                <path class="grid" d="M48 40V292M103.6 40V292M159.2 40V292M214.8 40V292M270.4 40V292M326 40V292"/>
+                <circle class="d3" cx="61.9" cy="77" r="3.5"/>
+                <path class="w w3" d="M61.9 77H173.1"/>
+                <path class="w w2" d="M173.1 77H214.8"/>
+                <circle class="d2 ring" cx="173.1" cy="77" r="5"/>
+                <path class="d2" d="M207.8 72.5L214.8 77L207.8 81.5Z"/>
+                <circle class="d1" cx="75.8" cy="115" r="3.5"/>
+                <path class="w w1" d="M75.8 115H187"/>
+                <path class="d1" d="M180 110.5L187 115L180 119.5Z"/>
+                <circle class="d3" cx="159.2" cy="153" r="3.5"/>
+                <path class="w w3" d="M159.2 153H256.5"/>
+                <path class="d3" d="M249.5 148.5L256.5 153L249.5 157.5Z"/>
+                <path class="axis" d="M1 170H326"/>
+                <rect class="busy" x="48" y="176" width="82.4" height="20" rx="3"/>
+                <rect class="held" fill="url(#viz-gpuq-hatch-fifo-n)" x="132.4" y="176" width="53.6" height="20" rx="3"/>
+                <rect class="busy" x="48" y="204" width="138" height="20" rx="3"/>
+                <rect class="busy" x="48" y="232" width="165.8" height="20" rx="3"/>
+                <rect class="busy" x="48" y="260" width="207.5" height="20" rx="3"/>
+                <path class="moment" d="M214.8 28V292"/>
+                <rect class="bar f1" x="188" y="176" width="138" height="20" rx="3"/>
+                <rect class="bar f1" x="188" y="204" width="138" height="20" rx="3"/>
+                <rect class="bar f2" x="215.8" y="232" width="110.2" height="20" rx="3"/>
+                <rect class="bar f3" x="257.5" y="260" width="68.5" height="20" rx="3"/>
+                <text class="s-b" x="2" y="81">Job C</text>
+                <text class="mid halo" x="173.1" y="67">8 h wait</text>
+                <text class="halo" x="220.8" y="81">GPU 2</text>
+                <text class="s-m halo" x="52" y="67">1 GPU · 30 h used</text>
+                <text class="s-b" x="2" y="119">Job A</text>
+                <text class="halo" x="193" y="119">GPUs 0, 1</text>
+                <text class="s-m halo" x="52" y="105">2 GPUs · 10 h used</text>
+                <text class="s-b" x="2" y="157">Job B</text>
+                <text class="halo" x="262.5" y="157">GPU 3</text>
+                <text class="s-m halo" x="52" y="143">1 GPU · 1 h used</text>
+                <text class="s-b" x="2" y="190">GPU 0</text>
+                <text class="mid halo" x="159.2" y="190">held</text>
+                <text class="s-b" x="197" y="190.5">Job A</text>
+                <text class="s-b" x="2" y="218">GPU 1</text>
+                <text class="s-b" x="197" y="218.5">Job A</text>
+                <text class="s-b" x="2" y="246">GPU 2</text>
+                <text class="s-b" x="224.8" y="246.5">Job C</text>
+                <text class="s-b" x="2" y="274">GPU 3</text>
+                <text class="s-b" x="266.5" y="274.5">Job B</text>
+                <text class="s-b mid" x="214.8" y="22">12 h: GPU 2 frees</text>
+                <path class="axis" d="M48 292H326"/>
+                <text class="s-m" x="48" y="308">0 h</text>
+                <text class="s-m mid" x="103.6" y="308">4 h</text>
+                <text class="s-m mid" x="159.2" y="308">8 h</text>
+                <text class="s-m mid" x="214.8" y="308">12 h</text>
+                <text class="s-m mid" x="270.4" y="308">16 h</text>
+                <text class="s-m end" x="326" y="308">20 h</text>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><rect class="bar f1" x="1" y="1" width="14" height="9" rx="2"/></svg>Tier 1, promise</span>
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><rect class="bar f2" x="1" y="1" width="14" height="9" rx="2"/></svg>Tier 2, 8 h wait</span>
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><rect class="bar f3" x="1" y="1" width="14" height="9" rx="2"/></svg>Tier 3, fair-share</span>
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><rect class="held" x="1" y="1" width="14" height="9" rx="2" fill="none"/></svg>Reserved, idle</span>
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><rect class="busy" x="0" y="0" width="16" height="11" rx="2"/></svg>Other users' jobs</span>
+              <span><svg viewBox="0 0 16 11" aria-hidden="true"><circle class="d3" cx="3.5" cy="5.5" r="3"/><path class="w w3" d="M3 5.5H16"/></svg>Waiting in queue</span>
+            </div>
+          </div>
+        </figure>
+
         <h3 id="gpuq-submit-options"><code>gpuq submit</code> Options <a class="anchor-link" href="#gpuq-submit-options" aria-label="Link to Submit Options">#</a></h3>
         <p>Pass your command after <code>--</code> (or via <code>--command</code>). <code>gpuq</code> executes the command directly without invoking a shell.</p>
         <div class="table-wrap">
@@ -981,6 +2190,141 @@ gpuq submit -- python train.py</code></pre>
 gpuq submit --devices 2 -m 10 -- python eval_ckpt.py   # join GPU 2 once 10 GB is free
 gpuq shell --devices 2                                 # interactive shell beside your job on GPU 2</code></pre>
         </div>
+        <figure class="viz-card viz-gpuq" id="viz-gpuq-sharing">
+          <figcaption>What a job can see, where it can land, and when it stops</figcaption>
+          <p>Example: <code>gpuq submit -g 2</code> was given host GPUs 2 and 3. They are renumbered inside the job, so the first card is always <code>cuda:0</code>.</p>
+          <div style="margin-top:0.8rem">
+            <svg class="wide" viewBox="0 0 840 218" role="img" aria-label="GPUs 2 and 3 are assigned. The systemd unit runs with DevicePolicy=closed and allows /dev/nvidia2, /dev/nvidia3 and the shared control nodes; GPUs 0 and 1 are blocked. Inside the job, GPU 2 is cuda:0 and GPU 3 is cuda:1.">
+              <text class="s-b" x="1" y="14">Host GPUs</text><text class="s-b" x="284" y="14">systemd unit in gpuq.slice</text><text class="s-b" x="648" y="14">Inside the job</text>
+              <rect class="box" x="284" y="26" width="288" height="190" rx="6"/><rect class="box" x="648" y="26" width="191" height="190" rx="6"/>
+              <rect class="card" x="1" y="29" width="178" height="34" rx="5"/><text class="s-b" x="12" y="50">GPU 0</text><text class="s-mono s-m end" x="168" y="50">/dev/nvidia0</text>
+              <path class="cut" d="M179.5 46H264"/><path class="x" d="M268 42L276 50M276 42L268 50"/><text class="s-m mid" x="222" y="39">blocked</text>
+              <rect class="card" x="1" y="75" width="178" height="34" rx="5"/><text class="s-b" x="12" y="96">GPU 1</text><text class="s-mono s-m end" x="168" y="96">/dev/nvidia1</text>
+              <path class="cut" d="M179.5 92H264"/><path class="x" d="M268 88L276 96M276 88L268 96"/><text class="s-m mid" x="222" y="85">blocked</text>
+              <rect class="card-on" x="1" y="129" width="178" height="34" rx="5"/><text class="s-b" x="12" y="150">GPU 2</text><text class="s-mono end" x="168" y="150">/dev/nvidia2</text>
+              <path class="wire" d="M179.5 146H672"/><path class="tip" d="M669 141L678 146L669 151Z"/>
+              <rect class="card-on" x="1" y="175" width="178" height="34" rx="5"/><text class="s-b" x="12" y="196">GPU 3</text><text class="s-mono end" x="168" y="196">/dev/nvidia3</text>
+              <path class="wire" d="M179.5 192H672"/><path class="tip" d="M669 187L678 192L669 197Z"/>
+              <path class="wall" d="M284 31V139M284 153V185M284 199V211"/>
+              <text class="s-mono" x="300" y="50" font-weight="700">DevicePolicy=closed</text>
+              <text class="s-m" x="300" y="72">Shared control nodes, always allowed:</text>
+              <text class="s-mono" x="300" y="89">/dev/nvidiactl</text><text class="s-mono" x="412" y="89">/dev/nvidia-uvm</text>
+              <text class="s-mono" x="300" y="105">/dev/nvidia-modeset</text><text class="s-mono" x="430" y="105">/dev/nvidia-uvm-tools</text>
+              <rect class="card-on" x="328" y="134" width="200" height="24" rx="4"/><text class="s-mono mid" x="428" y="150">DeviceAllow=/dev/nvidia2 rw</text>
+              <rect class="card-on" x="678" y="133" width="68" height="26" rx="4"/><text class="s-mono mid" x="712" y="150">cuda:0</text><text class="s-m" x="756" y="150">host GPU 2</text>
+              <rect class="card-on" x="328" y="180" width="200" height="24" rx="4"/><text class="s-mono mid" x="428" y="196">DeviceAllow=/dev/nvidia3 rw</text>
+              <rect class="card-on" x="678" y="179" width="68" height="26" rx="4"/><text class="s-mono mid" x="712" y="196">cuda:1</text><text class="s-m" x="756" y="196">host GPU 3</text>
+              <text class="s-mono" x="662" y="50">CUDA_VISIBLE_DEVICES=0,1</text>
+              <text class="s-mono" x="662" y="68">GPUQ_GPUS=2,3</text>
+              <text class="s-mono" x="662" y="86">GPUQ_JOB_ID=123456789</text>
+              <text class="s-mono" x="662" y="104">GPUQ_DEADLINE=&lt;epoch s&gt;</text>
+            </svg>
+            <svg class="narrow" viewBox="0 0 336 408" role="img" aria-label="GPUs 2 and 3 are assigned. The systemd unit runs with DevicePolicy=closed and allows /dev/nvidia2, /dev/nvidia3 and the shared control nodes; GPUs 0 and 1 are blocked. Inside the job, GPU 2 is cuda:0 and GPU 3 is cuda:1.">
+              <rect class="box" x="1" y="100" width="334" height="150" rx="6"/>
+              <rect class="box" x="1" y="274" width="334" height="132" rx="6"/>
+              <text class="s-b" x="1" y="13">Host GPUs</text><text class="s-m end" x="335" y="13">nodes in /dev</text>
+              <rect class="card" x="1" y="22" width="72" height="42" rx="5"/><text class="s-b mid" x="37" y="40">GPU 0</text><text class="s-mono s-m mid" x="37" y="55">nvidia0</text>
+              <path class="cut" d="M37 64.5V80"/><path class="x" d="M33 84L41 92M41 84L33 92"/>
+              <rect class="card" x="86" y="22" width="72" height="42" rx="5"/><text class="s-b mid" x="122" y="40">GPU 1</text><text class="s-mono s-m mid" x="122" y="55">nvidia1</text>
+              <path class="cut" d="M122 64.5V80"/><path class="x" d="M118 84L126 92M126 84L118 92"/>
+              <rect class="card-on" x="171" y="22" width="72" height="42" rx="5"/><text class="s-b mid" x="207" y="40">GPU 2</text><text class="s-mono mid" x="207" y="55">nvidia2</text>
+              <path class="wire" d="M207 64.5V288"/><path class="tip" d="M202 286L207 295L212 286Z"/>
+              <rect class="card-on" x="256" y="22" width="72" height="42" rx="5"/><text class="s-b mid" x="292" y="40">GPU 3</text><text class="s-mono mid" x="292" y="55">nvidia3</text>
+              <path class="wire" d="M292 64.5V288"/><path class="tip" d="M287 286L292 295L297 286Z"/>
+              <text class="s-m mid" x="79.5" y="82">blocked</text>
+              <path class="wall" d="M6 100H200M214 100H285M299 100H330"/>
+              <text class="s-b" x="12" y="121">systemd unit</text><text class="s-m" x="12" y="136">in gpuq.slice</text>
+              <text class="s-mono" x="12" y="156" font-weight="700">DevicePolicy=closed</text>
+              <text class="s-m" x="12" y="178">Shared, always allowed:</text>
+              <text class="s-mono" x="12" y="193">/dev/nvidiactl</text>
+              <text class="s-mono" x="12" y="208">/dev/nvidia-uvm</text>
+              <text class="s-mono" x="12" y="223">/dev/nvidia-uvm-tools</text>
+              <text class="s-mono" x="12" y="238">/dev/nvidia-modeset</text>
+              <rect class="card-on" x="170" y="158" width="74" height="38" rx="4"/><text class="s-mono mid" x="207" y="174">nvidia2</text><text class="s-m mid" x="207" y="188">allowed rw</text>
+              <rect class="card-on" x="255" y="158" width="74" height="38" rx="4"/><text class="s-mono mid" x="292" y="174">nvidia3</text><text class="s-m mid" x="292" y="188">allowed rw</text>
+              <text class="s-b" x="12" y="312">Inside the job</text>
+              <rect class="card-on" x="175" y="295" width="64" height="26" rx="4"/><text class="s-mono mid" x="207" y="312">cuda:0</text>
+              <rect class="card-on" x="260" y="295" width="64" height="26" rx="4"/><text class="s-mono mid" x="292" y="312">cuda:1</text>
+              <text class="s-mono" x="12" y="342">CUDA_VISIBLE_DEVICES=0,1</text>
+              <text class="s-mono" x="12" y="359">GPUQ_GPUS=2,3</text>
+              <text class="s-mono" x="12" y="376">GPUQ_JOB_ID=123456789</text>
+              <text class="s-mono" x="12" y="393">GPUQ_DEADLINE=&lt;epoch s&gt;</text>
+            </svg>
+          </div>
+
+          <div class="part">
+            <p class="part-title">Three ways to place a new job</p>
+            <p>Only your own jobs can share a card you hold, never another user's. Stacked jobs still cost one card-hour per hour.</p>
+            <div class="modes">
+              <div>
+                <p class="mode-name">Whole card (default)</p>
+                <svg viewBox="0 0 264 86" role="img" aria-label="The new job takes all of the empty GPU 0.">
+                  <text class="s-b" x="0" y="17">GPU 0</text><rect class="slot" x="44.5" y="1.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="47">GPU 1</text><rect class="slot" x="44.5" y="31.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="77">GPU 2</text><rect class="slot" x="44.5" y="61.5" width="218" height="23" rx="3"/>
+                  <rect class="busy" x="44" y="31" width="219" height="24" rx="3"/><text class="mid" x="153.5" y="47">another user</text>
+                  <rect class="own" x="44" y="61" width="112" height="24" rx="3"/><text class="mid" x="100" y="77">your running job</text>
+                  <rect class="new" x="44" y="1" width="219" height="24" rx="3"/><text class="s-on mid" x="153.5" y="17">new job, whole card</text>
+                </svg>
+                <p>Waits in the queue for an empty card.</p>
+              </div>
+              <div>
+                <p class="mode-name"><code>-m 20</code></p>
+                <svg viewBox="0 0 264 86" role="img" aria-label="The new 20 GB job packs beside your running job on GPU 2, or takes the empty GPU 0 if GPU 2 lacks room.">
+                  <text class="s-b" x="0" y="17">GPU 0</text><rect class="slot" x="44.5" y="1.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="47">GPU 1</text><rect class="slot" x="44.5" y="31.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="77">GPU 2</text><rect class="slot" x="44.5" y="61.5" width="218" height="23" rx="3"/>
+                  <rect class="busy" x="44" y="31" width="219" height="24" rx="3"/><text class="mid" x="153.5" y="47">another user</text>
+                  <rect class="own" x="44" y="61" width="112" height="24" rx="3"/><text class="mid" x="100" y="77">your running job</text>
+                  <rect class="ghost" x="45" y="2" width="70" height="22" rx="3"/><text class="mid" x="80" y="17">else here</text><text class="s-m" x="124" y="17">empty</text>
+                  <rect class="new" x="158" y="61" width="70" height="24" rx="3"/><text class="s-on mid" x="193" y="77">new 20 GB</text>
+                </svg>
+                <p>Uses a card you hold if 20 GB is free there. Otherwise it queues for an empty card.</p>
+              </div>
+              <div>
+                <p class="mode-name"><code>--devices 2</code></p>
+                <svg viewBox="0 0 264 86" role="img" aria-label="The new job joins your running job on GPU 2 only.">
+                  <text class="s-b" x="0" y="17">GPU 0</text><rect class="slot" x="44.5" y="1.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="47">GPU 1</text><rect class="slot" x="44.5" y="31.5" width="218" height="23" rx="3"/>
+                  <text class="s-b" x="0" y="77">GPU 2</text><rect class="slot" x="44.5" y="61.5" width="218" height="23" rx="3"/>
+                  <rect class="busy" x="44" y="31" width="219" height="24" rx="3"/><text class="mid" x="153.5" y="47">another user</text>
+                  <rect class="own" x="44" y="61" width="112" height="24" rx="3"/><text class="mid" x="100" y="77">your running job</text>
+                  <text class="s-m" x="54" y="17">empty, not considered</text>
+                  <rect class="new" x="158" y="61" width="70" height="24" rx="3"/><text class="s-on mid" x="193" y="77">new job</text>
+                </svg>
+                <p>Joins GPU 2 only and skips the queue. It stops at the earliest deadline of the jobs you already have there.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="part">
+            <p class="part-title" style="margin-bottom:0.6rem">48-hour job lifecycle (not to scale)</p>
+            <svg class="wide" viewBox="0 0 840 60" role="img" aria-label="Job lifecycle, not to scale: start at 0 h, warning email at 47 h, SIGTERM at 48 h, SIGKILL 10 seconds later if the job is still running.">
+              <rect class="run" x="8" y="25" width="321" height="10"/><rect class="run" x="339" y="25" width="201" height="10"/>
+              <rect class="run-warn" x="540" y="25" width="130" height="10"/><rect class="run-stop" x="670" y="25" width="130" height="10"/>
+              <path class="brk" d="M326 39L332 21M336 39L342 21"/>
+              <circle class="d-run ring" cx="8" cy="30" r="7"/><text class="s-b" x="1" y="14">0 h</text><text class="s-m" x="1" y="54">start</text>
+              <circle class="d-warn ring" cx="540" cy="30" r="7"/><text class="s-b mid" x="540" y="14">47 h</text><text class="s-m mid" x="540" y="54">warning email</text>
+              <circle class="d-stop ring" cx="670" cy="30" r="7"/><text class="s-b mid" x="670" y="14">48 h</text><text class="s-m mid" x="670" y="54">SIGTERM</text>
+              <circle class="d-stop ring" cx="800" cy="30" r="7"/><text class="s-b mid" x="800" y="14">+10 s</text><text class="s-m end" x="838" y="54">SIGKILL if still running</text>
+              <text class="s-m mid" x="171" y="54">job runs; GPUQ_DEADLINE holds the 48 h stop time</text>
+            </svg>
+            <svg class="narrow" viewBox="0 0 336 72" role="img" aria-label="Job lifecycle, not to scale: start at 0 h, warning email at 47 h, SIGTERM at 48 h, SIGKILL 10 seconds later if the job is still running.">
+              <rect class="run" x="8" y="25" width="78" height="10"/><rect class="run" x="96" y="25" width="50" height="10"/>
+              <rect class="run-warn" x="146" y="25" width="78" height="10"/><rect class="run-stop" x="224" y="25" width="68" height="10"/>
+              <path class="brk" d="M83 39L89 21M93 39L99 21"/>
+              <circle class="d-run ring" cx="8" cy="30" r="7"/><text class="s-b" x="1" y="14">0 h</text><text class="s-m" x="1" y="54">start</text>
+              <circle class="d-warn ring" cx="146" cy="30" r="7"/><text class="s-b mid" x="146" y="14">47 h</text><text class="s-m mid" x="146" y="54">warning email</text>
+              <circle class="d-stop ring" cx="224" cy="30" r="7"/><text class="s-b mid" x="224" y="14">48 h</text><text class="s-m mid" x="224" y="54">SIGTERM</text>
+              <text class="s-m mid" x="292" y="68">if still running</text>
+              <circle class="d-stop ring" cx="292" cy="30" r="7"/><text class="s-b mid" x="292" y="14">+10 s</text><text class="s-m mid" x="292" y="54">SIGKILL</text>
+            </svg>
+            <div class="cap">
+              <p>Queue cap: <b>32</b> active + queued jobs per user, <b>128</b> across the host</p>
+              <div class="cap-bar" role="img" aria-label="One user can fill at most 32 of the 128 host-wide slots."></div>
+            </div>
+          </div>
+        </figure>
         <p>If all of your existing holds on card <code>N</code> finish before room opens, the waiting <code>--devices</code> job is cancelled automatically. Sharing a card shares its compute throughput as well as VRAM.</p>
 
         <h3 id="gpuq-modes">Attached, Detached, Shell &amp; Exit Codes <a class="anchor-link" href="#gpuq-modes" aria-label="Link to Job Modes">#</a></h3>
@@ -1053,6 +2397,91 @@ done</code></pre>
           <li><strong>Exempt directory:</strong> <code>/scratch/datasets/</code> is permanently exempt from automatic cleanup.</li>
           <li><strong>Empty directories &amp; manifests:</strong> Empty subdirectories in cleaned paths are removed after 180 days (top-level <code>/scratch/users/&lt;you&gt;/</code> is preserved). Deletion manifests are recorded and retained by the administrator; contact the server administrator if you need a deleted path looked up.</li>
         </ul>
+
+        <figure class="viz-card viz-stor" id="viz-stor-retention">
+          <figcaption>Life of an unused file on <code>/scratch</code></figcaption>
+          <svg class="wide" viewBox="0 0 840 270" role="img" aria-label="Timeline for files in /scratch/users/, /scratch/shared/ and /scratch/temp/. From day 0 to day 166 a file is safe. At day 166 the nightly 02:00 run emails a warning, about 14 days before deletion. After day 180 the file is deleted if both atime and ctime are older than 180 days. Reading or changing the file returns it to day 0. Deletion is skipped if you have no registered email or the warning email fails; the first run and any run after more than 7 days without warnings only warn. /scratch/datasets/ is exempt and never auto-cleaned.">
+            <text class="t-title" x="1" y="14">Cleaned paths</text>
+            <text class="t-mono" x="98" y="14">/scratch/users/&lt;you&gt;/</text><text class="t-mono" x="250" y="14">/scratch/shared/</text><text class="t-mono" x="370" y="14">/scratch/temp/</text>
+            <path class="loop" d="M615 46V30H9V40"/><path class="loop-tip" d="M9 46l-4 -8h8z"/>
+            <rect class="mask" x="178" y="22" width="268" height="16" rx="0"/><text class="t-loop" x="312" y="34" text-anchor="middle">Any read or change returns the file to Day 0</text>
+            <path class="safe" d="M590 46V66H7a6 6 0 0 1-6-6V52a6 6 0 0 1 6-6z"/>
+            <path class="warn" d="M590 46H640V66H590z"/>
+            <path class="stop" d="M640 46V66H833a6 6 0 0 0 6-6V52a6 6 0 0 0-6-6z"/>
+            <text class="t-strong" x="295" y="60" text-anchor="middle">Safe: 0–166 days</text><text x="615" y="60" text-anchor="middle">~14 d</text><text class="t-strong" x="746" y="60" text-anchor="middle">Eligible for deletion</text>
+            <path class="stem-warn" d="M590 66V90"/><path class="stem-stop" d="M640 66V90"/>
+            <g transform="translate(633 48)"><path class="shield" d="M7 .7L13.3 3v5c0 4-2.7 6.2-6.3 7.5C3.4 14.2.7 12 .7 8V3z"/><path class="yes" d="M4.2 8l2 2 3.7-3.8"/></g>
+            <text class="t-day" x="1" y="81">Day 0</text><text class="t-key" x="39" y="81">last read or change</text><text class="t-day" x="584" y="81" text-anchor="end">Day 166</text><text class="t-day" x="646" y="81">Day 180</text>
+            <rect class="box" x="1" y="90" width="310" height="76" rx="6"/>
+            <rect class="s-accent" x="9" y="99" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="21" y="108">Clock reset</text>
+            <path class="yes" d="M21 120.5l2.5 2.5 4.5-5"/><text x="34" y="124">Reading the file updates <tspan class="c">atime</tspan></text>
+            <path class="yes" d="M21 135.5l2.5 2.5 4.5-5"/><text x="34" y="139">Editing, moving or <tspan class="c">touch</tspan> updates <tspan class="c">ctime</tspan></text>
+            <path class="no" d="M21 147l6 6M27 147l-6 6"/><text x="34" y="154">Moving a whole directory: files inside keep their age</text>
+            <rect class="box" x="319" y="90" width="288" height="76" rx="6"/>
+            <rect class="s-warn" x="327" y="99" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="339" y="108">Warning email</text>
+            <text x="339" y="124">Nightly run at 02:00, plus up to 30 min jitter</text>
+            <text x="339" y="139">Lists up to 100 files, soonest to expire first</text>
+            <text x="339" y="154">About 14 days’ notice before deletion</text>
+            <rect class="box" x="615" y="90" width="224" height="76" rx="6"/>
+            <rect class="s-stop" x="623" y="99" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="635" y="108">Deleted automatically</text>
+            <text x="635" y="124">Only if <tspan class="c">atime</tspan> AND <tspan class="c">ctime</tspan> &gt; 180 days</text>
+            <text x="635" y="139">One read or change keeps the file</text>
+            <text x="635" y="154">Logged in a monthly manifest</text>
+            <rect class="ok" x="1" y="174" width="838" height="42" rx="6"/>
+            <g transform="translate(11 187)"><path class="shield" d="M7 .7L13.3 3v5c0 4-2.7 6.2-6.3 7.5C3.4 14.2.7 12 .7 8V3z"/><path class="yes" d="M4.2 8l2 2 3.7-3.8"/></g>
+            <text class="t-title" x="34" y="192">Fail-safe gate</text><text class="t-key" x="34" y="207">No warning, no deletion</text>
+            <path class="rule" d="M168 182V208"/>
+            <text x="181" y="192">No registered email, mail not set up, or the warning email fails</text>
+            <text x="181" y="207">First run, or more than 7 days without warning emails</text>
+            <path class="conn" d="M514 188.5H531M514 203.5H531"/><path class="tip" d="M537 188.5l-7 -3.5v7zM537 203.5l-7 -3.5v7z"/>
+            <text class="t-strong" x="545" y="192">Deletion skipped for your files</text><text class="t-strong" x="545" y="207">Warn-only for everyone until next night</text>
+            <text class="t-title" x="1" y="234">Exempt path</text><text class="t-mono" x="98" y="234">/scratch/datasets/</text>
+            <rect class="ok" x="1" y="243" width="838" height="22" rx="6"/>
+            <text class="t-strong" x="420" y="258" text-anchor="middle">EXEMPT · Never auto-cleaned</text>
+          </svg>
+          <svg class="narrow" viewBox="0 0 336 509" role="img" aria-label="Timeline for files in /scratch/users/, /scratch/shared/ and /scratch/temp/. From day 0 to day 166 a file is safe. At day 166 the nightly 02:00 run emails a warning, about 14 days before deletion. After day 180 the file is deleted if both atime and ctime are older than 180 days. Reading or changing the file returns it to day 0. Deletion is skipped if you have no registered email or the warning email fails; the first run and any run after more than 7 days without warnings only warn. /scratch/datasets/ is exempt and never auto-cleaned.">
+            <text class="t-title" x="1" y="14">Cleaned paths</text><text class="t-mono" x="335" y="14" text-anchor="end">/scratch/users/&lt;you&gt;/</text><text class="t-mono" x="335" y="29" text-anchor="end">/scratch/shared/ · /scratch/temp/</text>
+            <path class="loop" d="M257 62V46H9V56"/><path class="loop-tip" d="M9 62l-4 -8h8z"/>
+            <rect class="mask" x="32" y="38" width="202" height="16" rx="0"/><text class="t-loop" x="133" y="50" text-anchor="middle">Any read or change: back to Day 0</text>
+            <path class="safe" d="M247 62V82H7a6 6 0 0 1-6-6V68a6 6 0 0 1 6-6z"/>
+            <path class="warn" d="M247 62H268V82H247z"/>
+            <path class="stop" d="M268 62V82H329a6 6 0 0 0 6-6V68a6 6 0 0 0-6-6z"/>
+            <text class="t-strong" x="124" y="76" text-anchor="middle">Safe: 0–166 days</text><text class="t-strong" x="306" y="76" text-anchor="middle">Delete</text>
+            <g transform="translate(261 64)"><path class="shield" d="M7 .7L13.3 3v5c0 4-2.7 6.2-6.3 7.5C3.4 14.2.7 12 .7 8V3z"/><path class="yes" d="M4.2 8l2 2 3.7-3.8"/></g>
+            <text class="t-day" x="1" y="97">Day 0</text><text class="t-day" x="249" y="97" text-anchor="end">Day 166</text><text class="t-day" x="267" y="97">Day 180</text>
+            <rect class="box" x="1" y="108" width="334" height="76" rx="6"/>
+            <rect class="s-warn" x="9" y="117" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="21" y="126">Day 166: warning email</text>
+            <text x="21" y="142">Nightly run at 02:00, plus up to 30 min jitter</text>
+            <text x="21" y="157">Lists up to 100 files, soonest to expire first</text>
+            <text x="21" y="172">About 14 days’ notice before deletion</text>
+            <rect class="box" x="1" y="192" width="334" height="76" rx="6"/>
+            <rect class="s-stop" x="9" y="201" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="21" y="210">Day 180: deleted automatically</text>
+            <text x="21" y="226">Only if <tspan class="c">atime</tspan> AND <tspan class="c">ctime</tspan> &gt; 180 days</text>
+            <text x="21" y="241">One read or change keeps the file</text>
+            <text x="21" y="256">Logged in a monthly manifest</text>
+            <rect class="box" x="1" y="276" width="334" height="76" rx="6"/>
+            <rect class="s-accent" x="9" y="285" width="3" height="58" rx="1.5"/>
+            <text class="t-title" x="21" y="294">Clock reset</text>
+            <path class="yes" d="M21 306.5l2.5 2.5 4.5-5"/><text x="34" y="310">Reading the file updates <tspan class="c">atime</tspan></text>
+            <path class="yes" d="M21 321.5l2.5 2.5 4.5-5"/><text x="34" y="325">Editing, moving or <tspan class="c">touch</tspan> updates <tspan class="c">ctime</tspan></text>
+            <path class="no" d="M21 333l6 6M27 333l-6 6"/><text x="34" y="340">Moving a whole directory: files inside keep their age</text>
+            <rect class="ok" x="1" y="360" width="334" height="96" rx="6"/>
+            <g transform="translate(11 367)"><path class="shield" d="M7 .7L13.3 3v5c0 4-2.7 6.2-6.3 7.5C3.4 14.2.7 12 .7 8V3z"/><path class="yes" d="M4.2 8l2 2 3.7-3.8"/></g>
+            <text class="t-title" x="34" y="379">Fail-safe gate</text><text class="t-key" x="325" y="379" text-anchor="end">No warning, no deletion</text>
+            <text x="11" y="397">No registered email, mail not set up, or warning fails</text>
+            <path class="conn" d="M11 408.5H20M11 440.5H20"/><path class="tip" d="M26 408.5l-7 -3.5v7zM26 440.5l-7 -3.5v7z"/>
+            <text class="t-strong" x="34" y="412">Deletion skipped for your files</text>
+            <text x="11" y="429">First run, or more than 7 days without warning emails</text><text class="t-strong" x="34" y="444">Warn-only for everyone until next night</text>
+            <text class="t-title" x="1" y="477">Exempt path</text><text class="t-mono" x="335" y="477" text-anchor="end">/scratch/datasets/</text>
+            <rect class="ok" x="1" y="486" width="334" height="22" rx="6"/>
+            <text class="t-strong" x="168" y="501" text-anchor="middle">EXEMPT · Never auto-cleaned</text>
+          </svg>
+        </figure>
 
         <h3 id="scratch-layout">Directory Layout <a class="anchor-link" href="#scratch-layout" aria-label="Link to Directory Layout">#</a></h3>
         <div class="table-wrap">
@@ -1132,6 +2561,118 @@ ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</co
           <li><strong>Hard limit:</strong> <strong>100 GiB</strong> (<code>100G</code>). Writes fail immediately at 100 GiB. File count (inodes) is not capped.</li>
           <li><strong>Daily reminder check:</strong> Runs daily at <strong>08:00</strong> (+ up to 15 min jitter). Reminder emails are throttled to once every <strong>72 hours</strong> normally, and once every <strong>20 hours</strong> when remaining grace is under 24 hours.</li>
         </ul>
+
+        <figure class="viz-card viz-stor" id="viz-stor-quota">
+          <figcaption>What happens as your home directory fills up</figcaption>
+          <div id="viz-stor-meter" data-state="grace" style="--used: 92%">
+            <div class="viz-stor-head">
+              <label for="viz-stor-range">Example usage of <code>~</code></label>
+              <output id="viz-stor-value" for="viz-stor-range" aria-live="off">92 GiB</output>
+              <span class="viz-stor-badge" id="viz-stor-badge" role="status">Soft limit reached</span>
+            </div>
+            <div class="viz-stor-gauge">
+              <div class="viz-stor-bar"><div class="viz-stor-fill"></div></div>
+              <span class="viz-stor-soft">Soft limit 90 GiB</span>
+              <span class="viz-stor-zero">0 GiB</span>
+              <span class="viz-stor-hard">Hard limit 100 GiB</span>
+              <input type="range" id="viz-stor-range" min="0" max="100" step="1" value="92" autocomplete="off" aria-valuetext="92 GiB, soft limit reached" hidden>
+            </div>
+            <dl class="viz-stor-facts">
+              <div><dt>Writes</dt><dd id="viz-stor-writes">Succeed until the grace period shown by quota -s expires, then fail</dd></div>
+              <div><dt>Reminder emails</dt><dd id="viz-stor-mail">Checked daily at 08:00; sent every 72 h, or every 20 h once grace is under 24 h</dd></div>
+              <div><dt>Room left</dt><dd id="viz-stor-room">8 GiB to the hard limit. Get below 90 GiB to end the grace period</dd></div>
+            </dl>
+          </div>
+          <p class="viz-stor-sub">Where to put your files</p>
+          <svg class="wide" viewBox="0 0 840 234" role="img" aria-label="Where to put your files. Small files you keep go in the home directory: source code, virtualenvs in ~/venvs/, configs, HF_HOME tokens and the uv cache; quota 90G soft, 100G hard, never auto-cleaned. Large or replaceable files go in /scratch/users/$USER/: checkpoints, outputs and automatic caches; private (0750), cleaned after 180 days unused. Files shared with the lab go in /scratch/datasets/: datasets and pretrained weights, symlinked into projects; writable by the scratch-users group and exempt from cleanup.">
+            <rect class="box" x="340" y="1" width="160" height="24" rx="12"/>
+            <text class="t-title" x="420" y="17" text-anchor="middle">What are you saving?</text>
+            <path class="conn" d="M420 25V48M137 48V36H703V48"/>
+            <rect class="pill" x="57" y="48" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="137" y="62" text-anchor="middle">Small, and yours to keep</text>
+            <path class="conn" d="M137 68V79"/><path class="tip" d="M137 85l-3.5 -7h7z"/>
+            <rect class="box" x="1" y="85" width="272" height="148" rx="6"/>
+            <rect class="s-home" x="9" y="94" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="21" y="106">~</text>
+            <circle class="dot" cx="23" cy="122.5" r="1.5"/><text x="31" y="126">Source code, scripts and configs</text>
+            <circle class="dot" cx="23" cy="139.5" r="1.5"/><text x="31" y="143">Virtualenvs in <tspan class="c">~/venvs/</tspan>, never on <tspan class="c">/scratch</tspan></text>
+            <circle class="dot" cx="23" cy="156.5" r="1.5"/><text x="31" y="160"><tspan class="c">HF_HOME</tspan>: Hugging Face tokens and config</text>
+            <circle class="dot" cx="23" cy="173.5" r="1.5"/><text x="31" y="177"><tspan class="c">uv</tspan> cache</text>
+            <path class="rule" d="M21 193H261"/>
+            <text class="t-key" x="21" y="208">Cleanup</text><text class="t-strong" x="261" y="208" text-anchor="end">Never auto-cleaned</text>
+            <text class="t-key" x="21" y="224">Quota</text><text class="t-strong" x="261" y="224" text-anchor="end">90G soft / 100G hard</text>
+            <rect class="pill" x="340" y="48" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="420" y="62" text-anchor="middle">Large or replaceable</text>
+            <path class="conn" d="M420 68V79"/><path class="tip" d="M420 85l-3.5 -7h7z"/>
+            <rect class="box" x="284" y="85" width="272" height="148" rx="6"/>
+            <rect class="s-scratch" x="292" y="94" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="304" y="106">/scratch/users/$USER/</text>
+            <circle class="dot" cx="306" cy="122.5" r="1.5"/><text x="314" y="126">Checkpoints and training data</text>
+            <circle class="dot" cx="306" cy="139.5" r="1.5"/><text x="314" y="143">Experiment outputs</text>
+            <circle class="dot" cx="306" cy="156.5" r="1.5"/><text x="314" y="160">Caches, set automatically at login:</text>
+            <rect class="chip" x="304" y="167" width="79" height="17" rx="4"/><text class="t-chip" x="343.5" y="179.3" text-anchor="middle">HF_HUB_CACHE</text><rect class="chip" x="387" y="167" width="67" height="17" rx="4"/><text class="t-chip" x="420.5" y="179.3" text-anchor="middle">TORCH_HOME</text><rect class="chip" x="458" y="167" width="85" height="17" rx="4"/><text class="t-chip" x="500.5" y="179.3" text-anchor="middle">PIP_CACHE_DIR</text>
+            <path class="rule" d="M304 193H544"/>
+            <text class="t-key" x="304" y="208">Cleanup</text><text class="t-strong" x="544" y="208" text-anchor="end">After 180 days unused</text>
+            <text class="t-key" x="304" y="224">Access</text><text class="t-strong" x="544" y="224" text-anchor="end">Private (0750)</text>
+            <rect class="pill" x="623" y="48" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="703" y="62" text-anchor="middle">Shared with the lab</text>
+            <path class="conn" d="M703 68V79"/><path class="tip" d="M703 85l-3.5 -7h7z"/>
+            <rect class="box" x="567" y="85" width="272" height="148" rx="6"/>
+            <rect class="s-ok" x="575" y="94" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="587" y="106">/scratch/datasets/</text>
+            <circle class="dot" cx="589" cy="122.5" r="1.5"/><text x="597" y="126">Shared lab datasets</text>
+            <circle class="dot" cx="589" cy="139.5" r="1.5"/><text x="597" y="143">Pretrained model weights</text>
+            <circle class="dot" cx="589" cy="156.5" r="1.5"/><text x="597" y="160">Symlink into projects instead of copying:</text>
+            <rect class="chip" x="587" y="167" width="236" height="17" rx="4"/><text class="t-chip" x="705.0" y="179.3" text-anchor="middle">ln -s /scratch/datasets/&lt;name&gt; ./data</text>
+            <path class="rule" d="M587 193H827"/>
+            <text class="t-key" x="587" y="208">Cleanup</text><text class="t-strong" x="827" y="208" text-anchor="end">Exempt, never auto-cleaned</text>
+            <text class="t-key" x="587" y="224">Write access</text><text class="t-strong" x="827" y="224" text-anchor="end">scratch-users group</text>
+          </svg>
+          <svg class="narrow" viewBox="0 0 336 602" role="img" aria-label="Where to put your files. Small files you keep go in the home directory: source code, virtualenvs in ~/venvs/, configs, HF_HOME tokens and the uv cache; quota 90G soft, 100G hard, never auto-cleaned. Large or replaceable files go in /scratch/users/$USER/: checkpoints, outputs and automatic caches; private (0750), cleaned after 180 days unused. Files shared with the lab go in /scratch/datasets/: datasets and pretrained weights, symlinked into projects; writable by the scratch-users group and exempt from cleanup.">
+            <rect class="box" x="1" y="1" width="160" height="24" rx="12"/>
+            <text class="t-title" x="81" y="17" text-anchor="middle">What are you saving?</text>
+            <path class="conn" d="M12 25V431M12 45H22M12 238H22M12 431H22"/>
+            <rect class="pill" x="22" y="35" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="102" y="49" text-anchor="middle">Small, and yours to keep</text>
+            <path class="conn" d="M102 55V61"/><path class="tip" d="M102 67l-3.5 -7h7z"/>
+            <rect class="box" x="22" y="67" width="313" height="148" rx="6"/>
+            <rect class="s-home" x="30" y="76" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="42" y="88">~</text>
+            <circle class="dot" cx="44" cy="104.5" r="1.5"/><text x="52" y="108">Source code, scripts and configs</text>
+            <circle class="dot" cx="44" cy="121.5" r="1.5"/><text x="52" y="125">Virtualenvs in <tspan class="c">~/venvs/</tspan>, never on <tspan class="c">/scratch</tspan></text>
+            <circle class="dot" cx="44" cy="138.5" r="1.5"/><text x="52" y="142"><tspan class="c">HF_HOME</tspan>: Hugging Face tokens and config</text>
+            <circle class="dot" cx="44" cy="155.5" r="1.5"/><text x="52" y="159"><tspan class="c">uv</tspan> cache</text>
+            <path class="rule" d="M42 175H323"/>
+            <text class="t-key" x="42" y="190">Cleanup</text><text class="t-strong" x="323" y="190" text-anchor="end">Never auto-cleaned</text>
+            <text class="t-key" x="42" y="206">Quota</text><text class="t-strong" x="323" y="206" text-anchor="end">90G soft / 100G hard</text>
+            <rect class="pill" x="22" y="228" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="102" y="242" text-anchor="middle">Large or replaceable</text>
+            <path class="conn" d="M102 248V254"/><path class="tip" d="M102 260l-3.5 -7h7z"/>
+            <rect class="box" x="22" y="260" width="313" height="148" rx="6"/>
+            <rect class="s-scratch" x="30" y="269" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="42" y="281">/scratch/users/$USER/</text>
+            <circle class="dot" cx="44" cy="297.5" r="1.5"/><text x="52" y="301">Checkpoints and training data</text>
+            <circle class="dot" cx="44" cy="314.5" r="1.5"/><text x="52" y="318">Experiment outputs</text>
+            <circle class="dot" cx="44" cy="331.5" r="1.5"/><text x="52" y="335">Caches, set automatically at login:</text>
+            <rect class="chip" x="42" y="342" width="79" height="17" rx="4"/><text class="t-chip" x="81.5" y="354.3" text-anchor="middle">HF_HUB_CACHE</text><rect class="chip" x="125" y="342" width="67" height="17" rx="4"/><text class="t-chip" x="158.5" y="354.3" text-anchor="middle">TORCH_HOME</text><rect class="chip" x="196" y="342" width="85" height="17" rx="4"/><text class="t-chip" x="238.5" y="354.3" text-anchor="middle">PIP_CACHE_DIR</text>
+            <path class="rule" d="M42 368H323"/>
+            <text class="t-key" x="42" y="383">Cleanup</text><text class="t-strong" x="323" y="383" text-anchor="end">After 180 days unused</text>
+            <text class="t-key" x="42" y="399">Access</text><text class="t-strong" x="323" y="399" text-anchor="end">Private (0750)</text>
+            <rect class="pill" x="22" y="421" width="160" height="20" rx="10"/>
+            <text class="t-strong" x="102" y="435" text-anchor="middle">Shared with the lab</text>
+            <path class="conn" d="M102 441V447"/><path class="tip" d="M102 453l-3.5 -7h7z"/>
+            <rect class="box" x="22" y="453" width="313" height="148" rx="6"/>
+            <rect class="s-ok" x="30" y="462" width="3" height="130" rx="1.5"/>
+            <text class="t-path" x="42" y="474">/scratch/datasets/</text>
+            <circle class="dot" cx="44" cy="490.5" r="1.5"/><text x="52" y="494">Shared lab datasets</text>
+            <circle class="dot" cx="44" cy="507.5" r="1.5"/><text x="52" y="511">Pretrained model weights</text>
+            <circle class="dot" cx="44" cy="524.5" r="1.5"/><text x="52" y="528">Symlink into projects instead of copying:</text>
+            <rect class="chip" x="42" y="535" width="236" height="17" rx="4"/><text class="t-chip" x="160.0" y="547.3" text-anchor="middle">ln -s /scratch/datasets/&lt;name&gt; ./data</text>
+            <path class="rule" d="M42 561H323"/>
+            <text class="t-key" x="42" y="576">Cleanup</text><text class="t-strong" x="323" y="576" text-anchor="end">Exempt, never auto-cleaned</text>
+            <text class="t-key" x="42" y="592">Write access</text><text class="t-strong" x="323" y="592" text-anchor="end">scratch-users group</text>
+          </svg>
+        </figure>
 
         <h3 id="quota-commands">Checking &amp; Freeing Space <a class="anchor-link" href="#quota-commands" aria-label="Link to Freeing Space">#</a></h3>
         <div class="code-wrap">
@@ -1248,6 +2789,104 @@ pip cache purge</code></pre>
           </table>
         </div>
         <p><strong>Custom cache overrides, shared datasets &amp; non-login shells:</strong> Ruqola intentionally does <em>not</em> set a global shared <code>HF_HOME</code> so personal Hugging Face tokens stay private in <code>~/.cache/huggingface</code>. To override the Hugging Face model cache path in <code>~/.bashrc</code>, set <code>HF_HUB_CACHE</code> (not <code>HF_HOME</code>, because <code>HF_HUB_CACHE</code> from <code>/etc/profile.d/ruqola.sh</code> takes precedence over <code>HF_HOME</code>). Use <code>/scratch/datasets/</code> for manually placed or symlinked shared datasets and weights. In non-login shells (such as non-login SSH commands, cron jobs, or IDE terminals that skip <code>/etc/profile.d/</code>), run <code>. /etc/profile.d/ruqola.sh</code> to load these scratch cache defaults.</p>
+        <figure class="viz-card viz-env" id="viz-env-layers">
+          <figcaption>How variables and caches reach a GPU job</figcaption>
+          <svg class="wide" viewBox="0 0 840 330" role="img" aria-label="Environment layers from login to a GPU job. Layer 1, /etc/environment, applies to all sessions: CUDA_HOME, PATH, OMP_NUM_THREADS=8, CUDA_DEVICE_ORDER=PCI_BUS_ID and PYTHONUNBUFFERED=1. Layer 2, /etc/profile.d/ruqola.sh, applies to login shells and sends HF_HUB_CACHE, HF_DATASETS_CACHE, HF_XET_CACHE, TORCH_HOME and PIP_CACHE_DIR to /scratch/users/$USER/.cache/, while HF_HOME and the uv cache stay in the home directory. Layer 3, gpuq, sets CUDA_VISIBLE_DEVICES, GPUQ_GPUS, GPUQ_JOB_ID and GPUQ_DEADLINE for each job.">
+            <rect class="box" x="1" y="1" width="838" height="54" rx="6"/>
+            <rect class="stripe" x="9" y="10" width="3" height="36" rx="1.5"/>
+            <text class="t-key" x="21" y="18">Layer 1</text>
+            <text class="t-path" x="21" y="33">/etc/environment</text>
+            <text class="t-key" x="21" y="48">All sessions</text>
+            <text class="t-var" x="206" y="24">CUDA_HOME</text><text class="t-val" x="206" y="41">/usr/local/cuda</text>
+            <text class="t-var" x="324" y="24">PATH</text><text class="t-val" x="324" y="41">+= /usr/local/cuda/bin</text>
+            <text class="t-var" x="484" y="24">OMP_NUM_THREADS</text><text class="t-val" x="484" y="41">8</text>
+            <text class="t-var" x="602" y="24">CUDA_DEVICE_ORDER</text><text class="t-val" x="602" y="41">PCI_BUS_ID</text>
+            <text class="t-var" x="732" y="24">PYTHONUNBUFFERED</text><text class="t-val" x="732" y="41">1</text>
+            <path class="rule" d="M310 12V44M470 12V44M588 12V44M718 12V44"/>
+            <path class="conn" d="M98 55V71"/><path class="tip" d="M98 77l-3.5 -7h7z"/><text class="t-note" x="112" y="69">Login shell starts</text>
+            <rect class="box" x="1" y="77" width="838" height="152" rx="6"/>
+            <rect class="stripe" x="9" y="86" width="3" height="134" rx="1.5"/>
+            <text class="t-key" x="21" y="95">Layer 2</text>
+            <text class="t-path" x="21" y="111">/etc/profile.d/ruqola.sh</text>
+            <text class="t-key" x="21" y="127">Login shells, when</text>
+            <text class="t-key" x="21" y="141">/scratch/users/$USER</text>
+            <text class="t-key" x="21" y="155">(0750) is writable</text>
+            <path class="conn" d="M192 107H203V177H210M203 118H210"/><path class="tip" d="M216 118l-7 -3.5v7z"/><path class="tip" d="M216 177l-7 -3.5v7z"/>
+            <rect class="cell" x="216" y="85" width="310" height="66" rx="5"/>
+            <text class="t-strong" x="224" y="100">Replaceable caches</text>
+            <rect class="chip" x="224" y="107" width="84" height="17" rx="4"/><text class="t-chip" x="266" y="119.3" text-anchor="middle">HF_HUB_CACHE</text><rect class="chip" x="314" y="107" width="114" height="17" rx="4"/><text class="t-chip" x="371" y="119.3" text-anchor="middle">HF_DATASETS_CACHE</text><rect class="chip" x="434" y="107" width="84" height="17" rx="4"/><text class="t-chip" x="476" y="119.3" text-anchor="middle">HF_XET_CACHE</text>
+            <rect class="chip" x="224" y="128" width="72" height="17" rx="4"/><text class="t-chip" x="260" y="140.3" text-anchor="middle">TORCH_HOME</text><rect class="chip" x="302" y="128" width="90" height="17" rx="4"/><text class="t-chip" x="347" y="140.3" text-anchor="middle">PIP_CACHE_DIR</text>
+            <path class="conn" d="M526 118H584"/><path class="tip" d="M590 118l-7 -3.5v7z"/><text class="t-note" x="555" y="112" text-anchor="middle">redirect</text>
+            <g class="to-scratch"><rect class="cell" x="590" y="85" width="238" height="66" rx="5"/><rect class="stripe" x="598" y="93" width="3" height="50" rx="1.5"/><text class="t-dest" x="609" y="102">/scratch/users/$USER/.cache/</text><text class="t-sub" x="609" y="120">huggingface/{hub,datasets,xet}</text><text class="t-sub" x="609" y="135">torch, pip</text></g>
+            <rect class="cell" x="216" y="157" width="310" height="40" rx="5"/>
+            <text class="t-strong" x="224" y="171">Private and small</text>
+            <rect class="chip" x="224" y="176" width="54" height="17" rx="4"/><text class="t-chip" x="251" y="188.3" text-anchor="middle">HF_HOME</text><text class="t-note" x="283" y="188.5">tokens, config</text>
+            <rect class="chip" x="372" y="176" width="60" height="17" rx="4"/><text class="t-chip" x="402" y="188.3" text-anchor="middle">uv cache</text><text class="t-note" x="437" y="188.5">hardlink-safe</text>
+            <path class="conn" d="M526 177H584"/><path class="tip" d="M590 177l-7 -3.5v7z"/><text class="t-note" x="555" y="171" text-anchor="middle">keep</text>
+            <g class="to-home"><rect class="cell" x="590" y="157" width="238" height="40" rx="5"/><rect class="stripe" x="598" y="164" width="3" height="26" rx="1.5"/><text class="t-dest" x="609" y="173">~</text><text class="t-note" x="609" y="188.5">Stays in home on /, never shared</text></g>
+            <rect class="info" x="21" y="203" width="319" height="20" rx="5"/>
+            <text class="t-call" x="30" y="217">Non-login shell? Run <tspan class="c">. /etc/profile.d/ruqola.sh</tspan></text>
+            <rect class="info" x="350" y="203" width="478" height="20" rx="5"/>
+            <text class="t-call" x="359" y="217">Wrapping commands? Use <tspan class="c">bash -c</tspan>, never <tspan class="c">bash -lc</tspan> (it resets <tspan class="c">PATH</tspan>)</text>
+            <path class="conn" d="M98 229V245"/><path class="tip" d="M98 251l-3.5 -7h7z"/><text class="t-note" x="112" y="243">gpuq submit or gpuq shell passes your exported variables on</text>
+            <rect class="box job" x="1" y="251" width="838" height="78" rx="6"/>
+            <rect class="stripe" x="9" y="260" width="3" height="60" rx="1.5"/>
+            <text class="t-key" x="21" y="269">Layer 3</text>
+            <text class="t-path" x="21" y="285">gpuq</text>
+            <text class="t-key" x="21" y="301">Injected into each job</text>
+            <text class="t-var" x="206" y="269">CUDA_VISIBLE_DEVICES</text><text class="t-val" x="206" y="285">0..g-1</text>
+            <text class="t-var" x="360" y="269">GPUQ_GPUS</text><text class="t-txt" x="360" y="285">host GPU indices</text>
+            <text class="t-var" x="498" y="269">GPUQ_JOB_ID</text><text class="t-txt" x="498" y="285">job ID</text>
+            <text class="t-var" x="618" y="269">GPUQ_DEADLINE</text><text class="t-txt" x="618" y="285">stop time, Unix seconds</text>
+            <path class="rule" d="M343 259V289M481 259V289M601 259V289"/>
+            <rect class="warn" x="206" y="299" width="622" height="21" rx="5"/>
+            <text class="t-call" x="215" y="313.5">Never override <tspan class="c">CUDA_VISIBLE_DEVICES</tspan> in <tspan class="c">~/.bashrc</tspan>: gpuq matches it to the job’s own cards</text>
+          </svg>
+          <svg class="narrow" viewBox="0 0 336 659" role="img" aria-label="Environment layers from login to a GPU job. Layer 1, /etc/environment, applies to all sessions: CUDA_HOME, PATH, OMP_NUM_THREADS=8, CUDA_DEVICE_ORDER=PCI_BUS_ID and PYTHONUNBUFFERED=1. Layer 2, /etc/profile.d/ruqola.sh, applies to login shells and sends HF_HUB_CACHE, HF_DATASETS_CACHE, HF_XET_CACHE, TORCH_HOME and PIP_CACHE_DIR to /scratch/users/$USER/.cache/, while HF_HOME and the uv cache stay in the home directory. Layer 3, gpuq, sets CUDA_VISIBLE_DEVICES, GPUQ_GPUS, GPUQ_JOB_ID and GPUQ_DEADLINE for each job.">
+            <rect class="box" x="1" y="1" width="334" height="125" rx="6"/>
+            <text class="t-key" x="13" y="18">Layer 1</text>
+            <text class="t-key" x="323" y="18" text-anchor="end">All sessions</text>
+            <text class="t-path" x="13" y="34">/etc/environment</text>
+            <text class="t-var" x="13" y="51">CUDA_HOME</text><text class="t-val" x="323" y="51" text-anchor="end">/usr/local/cuda</text>
+            <text class="t-var" x="13" y="67">PATH</text><text class="t-val" x="323" y="67" text-anchor="end">+= /usr/local/cuda/bin</text>
+            <text class="t-var" x="13" y="83">OMP_NUM_THREADS</text><text class="t-val" x="323" y="83" text-anchor="end">8</text>
+            <text class="t-var" x="13" y="99">CUDA_DEVICE_ORDER</text><text class="t-val" x="323" y="99" text-anchor="end">PCI_BUS_ID</text>
+            <text class="t-var" x="13" y="115">PYTHONUNBUFFERED</text><text class="t-val" x="323" y="115" text-anchor="end">1</text>
+            <path class="conn" d="M24 126V144"/><path class="tip" d="M24 150l-3.5 -7h7z"/><text class="t-note" x="38" y="141">Login shell starts</text>
+            <rect class="box" x="1" y="150" width="334" height="346" rx="6"/>
+            <text class="t-key" x="13" y="167">Layer 2</text>
+            <text class="t-key" x="323" y="167" text-anchor="end">Login shells</text>
+            <text class="t-path" x="13" y="183">/etc/profile.d/ruqola.sh</text>
+            <text class="t-key" x="13" y="198">When /scratch/users/$USER (0750) is writable</text>
+            <rect class="cell" x="9" y="207" width="318" height="66" rx="5"/>
+            <text class="t-strong" x="18" y="222">Replaceable caches</text>
+            <rect class="chip" x="18" y="229" width="84" height="17" rx="4"/><text class="t-chip" x="60" y="241.3" text-anchor="middle">HF_HUB_CACHE</text><rect class="chip" x="106" y="229" width="114" height="17" rx="4"/><text class="t-chip" x="163" y="241.3" text-anchor="middle">HF_DATASETS_CACHE</text><rect class="chip" x="224" y="229" width="84" height="17" rx="4"/><text class="t-chip" x="266" y="241.3" text-anchor="middle">HF_XET_CACHE</text>
+            <rect class="chip" x="18" y="250" width="72" height="17" rx="4"/><text class="t-chip" x="54" y="262.3" text-anchor="middle">TORCH_HOME</text><rect class="chip" x="94" y="250" width="90" height="17" rx="4"/><text class="t-chip" x="139" y="262.3" text-anchor="middle">PIP_CACHE_DIR</text>
+            <path class="conn" d="M24 273V289"/><path class="tip" d="M24 295l-3.5 -7h7z"/><text class="t-note" x="38" y="287">redirect</text>
+            <g class="to-scratch"><rect class="cell" x="9" y="295" width="318" height="40" rx="5"/><rect class="stripe" x="17" y="302" width="3" height="26" rx="1.5"/><text class="t-dest" x="28" y="311">/scratch/users/$USER/.cache/</text><text class="t-sub" x="28" y="326">huggingface/{hub,datasets,xet}, torch, pip</text></g>
+            <rect class="cell" x="9" y="345" width="318" height="40" rx="5"/>
+            <text class="t-strong" x="18" y="359">Private and small</text>
+            <rect class="chip" x="18" y="364" width="54" height="17" rx="4"/><text class="t-chip" x="45" y="376.3" text-anchor="middle">HF_HOME</text><text class="t-note" x="77" y="376.5">tokens, config</text>
+            <rect class="chip" x="166" y="364" width="60" height="17" rx="4"/><text class="t-chip" x="196" y="376.3" text-anchor="middle">uv cache</text><text class="t-note" x="231" y="376.5">hardlink-safe</text>
+            <path class="conn" d="M24 385V401"/><path class="tip" d="M24 407l-3.5 -7h7z"/><text class="t-note" x="38" y="399">keep</text>
+            <g class="to-home"><rect class="cell" x="9" y="407" width="318" height="24" rx="5"/><rect class="stripe" x="17" y="412" width="3" height="14" rx="1.5"/><text class="t-dest" x="28" y="423">~</text><text class="t-note" x="42" y="423">Stays in home on /, never shared</text></g>
+            <rect class="info" x="9" y="439" width="318" height="22" rx="5"/>
+            <text class="t-call" x="17" y="454">Non-login shell? Run <tspan class="c">. /etc/profile.d/ruqola.sh</tspan></text>
+            <rect class="info" x="9" y="466" width="318" height="22" rx="5"/>
+            <text class="t-call" x="17" y="481">Wrapping commands? <tspan class="c">bash -c</tspan>, never <tspan class="c">bash -lc</tspan></text>
+            <path class="conn" d="M24 496V514"/><path class="tip" d="M24 520l-3.5 -7h7z"/><text class="t-note" x="38" y="511">gpuq submit or gpuq shell passes your exports on</text>
+            <rect class="box job" x="1" y="520" width="334" height="138" rx="6"/>
+            <text class="t-key" x="13" y="537">Layer 3</text>
+            <text class="t-key" x="323" y="537" text-anchor="end">Injected into each job</text>
+            <text class="t-path" x="13" y="553">gpuq</text>
+            <text class="t-var" x="13" y="570">CUDA_VISIBLE_DEVICES</text><text class="t-val" x="323" y="570" text-anchor="end">0..g-1</text>
+            <text class="t-var" x="13" y="586">GPUQ_GPUS</text><text class="t-txt" x="323" y="586" text-anchor="end">host GPU indices</text>
+            <text class="t-var" x="13" y="602">GPUQ_JOB_ID</text><text class="t-txt" x="323" y="602" text-anchor="end">job ID</text>
+            <text class="t-var" x="13" y="618">GPUQ_DEADLINE</text><text class="t-txt" x="323" y="618" text-anchor="end">stop time, Unix seconds</text>
+            <rect class="warn" x="9" y="628" width="318" height="22" rx="5"/>
+            <text class="t-call" x="17" y="643">Never override <tspan class="c">CUDA_VISIBLE_DEVICES</tspan> in <tspan class="c">~/.bashrc</tspan></text>
+          </svg>
+        </figure>
         <div class="callout">
           <p><strong>Do not set <code>CUDA_VISIBLE_DEVICES</code> in <code>~/.bashrc</code>.</strong> <code>gpuq</code> sets it per job to match the confined devices allocated to that job.</p>
         </div>
@@ -1305,6 +2944,89 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
       <section id="notifications">
         <h2>Email Notifications <a class="anchor-link" href="#notifications" aria-label="Link to Email Notifications">#</a></h2>
         <p>Operational emails are delivered to the email address registered on your server account. To update that address, contact the server administrator.</p>
+        <figure class="viz-card viz-env" id="viz-env-alerts">
+          <div class="viz-env-head">
+            <figcaption>When emails are sent, and how often</figcaption>
+            <div class="viz-env-filter" id="viz-env-filter" role="group" aria-label="Highlight an email track" hidden>
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="gpuq" aria-pressed="false">GPU Queue</button>
+              <button type="button" data-filter="scratch" aria-pressed="false">Scratch</button>
+              <button type="button" data-filter="quota" aria-pressed="false">Quota</button>
+            </div>
+          </div>
+          <svg class="wide" viewBox="0 0 840 300" role="img" aria-label="Email triggers in three lanes. gpuq: a job-started email after a wait of at least 10 minutes, a 1 hour left warning, and a result email when submitted with --notify; GPU use outside gpuq for 60 seconds leads to a report-only advisory, at most one per 6 hours, or an enforced stop with SIGTERM and at most one email per hour. Scratch, nightly at 02:00: a warning digest from day 166 and a removal summary at day 180. Home quota, daily at 08:00: a reminder every 72 hours above 90 GiB, or every 20 hours when grace is under 24 hours.">
+            <g class="lane lane-gpuq" data-lane="gpuq">
+            <rect class="box" x="1" y="1" width="838" height="144" rx="6"/>
+            <rect class="stripe" x="9" y="10" width="3" height="126" rx="1.5"/><text class="t-path" x="21" y="21">gpuq</text><text class="t-note" x="21" y="37">Jobs and enforcement</text><text class="t-note" x="21" y="51">T = job deadline:</text><text class="t-note" x="21" y="65">48 h after start, or</text><text class="t-note" x="21" y="79">--devices hold end</text>
+            <rect class="pill" x="156" y="7" width="100" height="19" rx="9.5"/><text class="t-trig" x="206" y="20.3" text-anchor="middle">Wait ≥ 10 min</text>
+            <path class="conn" d="M256 16.5H378"/><path class="tip" d="M384 16.5l-7 -3.5v7z"/>
+            <path class="conn" d="M176 26V32"/><rect class="cell" x="156" y="32" width="216" height="35" rx="5"/><path class="mail" d="M165 44.5h13v10h-13zM165 45l6.5 5 6.5 -5"/><text class="t-strong" x="186" y="46.5">Job started</text><text class="t-note" x="186" y="60.5">Sent when GPUs are assigned</text>
+            <rect class="pill" x="384" y="7" width="66" height="19" rx="9.5"/><text class="t-trig" x="417" y="20.3" text-anchor="middle">T − 1 h</text>
+            <path class="conn" d="M450 16.5H606"/><path class="tip" d="M612 16.5l-7 -3.5v7z"/>
+            <path class="conn" d="M404 26V32"/><rect class="cell" x="384" y="32" width="216" height="35" rx="5"/><path class="mail" d="M393 44.5h13v10h-13zM393 45l6.5 5 6.5 -5"/><text class="t-strong" x="414" y="46.5">1 hour left</text><text class="t-note" x="414" y="60.5">Save a checkpoint now</text>
+            <rect class="pill" x="612" y="7" width="102" height="19" rx="9.5"/><text class="t-trig" x="663" y="20.3" text-anchor="middle">End (--notify)</text>
+            <path class="conn" d="M632 26V32"/><rect class="cell" x="612" y="32" width="216" height="35" rx="5"/><path class="mail" d="M621 44.5h13v10h-13zM621 45l6.5 5 6.5 -5"/><text class="t-strong" x="642" y="46.5">Completed / Failed</text><text class="t-strong" x="642" y="60.5">Timed out / Killed / Lost</text>
+            <path class="rule" d="M156 74H828"/>
+            <rect class="pill" x="156" y="92" width="132" height="19" rx="9.5"/><text class="t-trig" x="222" y="105.3" text-anchor="middle">Outside GPU ≥ 60 s</text>
+            <text class="t-note" x="157" y="126">Continuous use not run via gpuq</text>
+            <path class="conn" d="M288 101.5H330M330 101.5V94H378M330 101.5V125H378"/><path class="tip" d="M384 94l-7 -3.5v7z"/><path class="tip" d="M384 125l-7 -3.5v7z"/>
+            <rect class="cell" x="384" y="81" width="444" height="26" rx="5"/><path class="mail" d="M393 89h13v10h-13zM393 89.5l6.5 5 6.5 -5"/><text class="t-strong" x="414" y="98">Report-only advisory</text><text class="t-note" x="818" y="98" text-anchor="end">Process keeps running · max 1 email / 6 h</text>
+            <rect class="cell stop" x="384" y="112" width="444" height="26" rx="5"/><path class="mail" d="M393 120h13v10h-13zM393 120.5l6.5 5 6.5 -5"/><text class="t-strong" x="414" y="129">Enforced stop</text><text class="t-note" x="818" y="129" text-anchor="end">SIGTERM sent · max 1 email / 1 h</text>
+            </g>
+            <g class="lane lane-scratch" data-lane="scratch">
+            <rect class="box" x="1" y="152" width="838" height="70" rx="6"/>
+            <rect class="stripe" x="9" y="161" width="3" height="52" rx="1.5"/><text class="t-lane" x="21" y="172">Scratch</text><text class="t-note" x="21" y="188">02:00 + ≤ 30 min jitter</text><text class="t-note" x="21" y="202">No read and no change</text>
+            <rect class="pill" x="156" y="158" width="66" height="19" rx="9.5"/><text class="t-trig" x="189" y="171.3" text-anchor="middle">Day 166</text>
+            <path class="conn" d="M222 167.5H492"/><path class="tip" d="M498 167.5l-7 -3.5v7z"/>
+            <path class="conn" d="M176 177V183"/><rect class="cell" x="156" y="183" width="330" height="35" rx="5"/><path class="mail" d="M165 195.5h13v10h-13zM165 196l6.5 5 6.5 -5"/><text class="t-strong" x="186" y="197.5">Nightly warning digest</text><text class="t-note" x="186" y="211.5">Up to 100 soonest-expiring files</text>
+            <rect class="pill" x="498" y="158" width="66" height="19" rx="9.5"/><text class="t-trig" x="531" y="171.3" text-anchor="middle">Day 180</text>
+            <path class="conn" d="M518 177V183"/><rect class="cell" x="498" y="183" width="330" height="35" rx="5"/><path class="mail" d="M507 195.5h13v10h-13zM507 196l6.5 5 6.5 -5"/><text class="t-strong" x="528" y="197.5">Removal summary</text><text class="t-note" x="528" y="211.5">Removal is skipped if the warning failed</text>
+            <text class="t-gap" x="360" y="171" text-anchor="middle">~14 d left</text>
+            </g><g class="lane lane-quota" data-lane="quota">
+            <rect class="box" x="1" y="229" width="838" height="70" rx="6"/>
+            <rect class="stripe" x="9" y="238" width="3" height="52" rx="1.5"/><text class="t-lane" x="21" y="249">Home quota</text><text class="t-note" x="21" y="265">08:00 + ≤ 15 min jitter</text><text class="t-note" x="21" y="279">Soft limit 90 GiB</text>
+            <rect class="pill" x="156" y="235" width="70" height="19" rx="9.5"/><text class="t-trig" x="191" y="248.3" text-anchor="middle">&gt; 90 GiB</text>
+            <path class="conn" d="M226 244.5H492"/><path class="tip" d="M498 244.5l-7 -3.5v7z"/>
+            <path class="conn" d="M176 254V260"/><rect class="cell" x="156" y="260" width="330" height="35" rx="5"/><path class="mail" d="M165 272.5h13v10h-13zM165 273l6.5 5 6.5 -5"/><text class="t-strong" x="186" y="274.5">Quota reminder</text><text class="t-note" x="186" y="288.5">Every 72 h while over the soft limit</text>
+            <rect class="pill" x="498" y="235" width="90" height="19" rx="9.5"/><text class="t-trig" x="543" y="248.3" text-anchor="middle">Grace &lt; 24 h</text>
+            <path class="conn" d="M518 254V260"/><rect class="cell" x="498" y="260" width="330" height="35" rx="5"/><path class="mail" d="M507 272.5h13v10h-13zM507 273l6.5 5 6.5 -5"/><text class="t-strong" x="528" y="274.5">Urgent reminder</text><text class="t-note" x="528" y="288.5">Every 20 h until below 90 GiB</text>
+            <text class="t-gap" x="362" y="248" text-anchor="middle">grace period runs down</text>
+            </g>
+          </svg>
+          <svg class="narrow" viewBox="0 0 336 590" role="img" aria-label="Email triggers in three lanes. gpuq: a job-started email after a wait of at least 10 minutes, a 1 hour left warning, and a result email when submitted with --notify; GPU use outside gpuq for 60 seconds leads to a report-only advisory, at most one per 6 hours, or an enforced stop with SIGTERM and at most one email per hour. Scratch, nightly at 02:00: a warning digest from day 166 and a removal summary at day 180. Home quota, daily at 08:00: a reminder every 72 hours above 90 GiB, or every 20 hours when grace is under 24 hours.">
+            <g class="lane lane-gpuq" data-lane="gpuq">
+            <rect class="box" x="1" y="1" width="334" height="282" rx="6"/>
+            <text class="t-path" x="21" y="21">gpuq</text><text class="t-note" x="323" y="21" text-anchor="end">Jobs and enforcement</text><text class="t-note" x="21" y="36">T = deadline: 48 h, or --devices hold end</text><rect class="stripe" x="9" y="10" width="3" height="28" rx="1.5"/>
+            <path class="conn" d="M60 73.5V93.5"/><path class="tip" d="M60 99.5l-3.5 -7h7z"/>
+            <path class="conn" d="M60 118.5V138.5"/><path class="tip" d="M60 144.5l-3.5 -7h7z"/>
+            <rect class="pill" x="9" y="54.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="67.8" text-anchor="middle">Wait ≥ 10 min</text><path class="conn" d="M111 64H124"/><path class="tip" d="M130 64l-7 -3.5v7z"/><rect class="cell" x="130" y="45" width="197" height="38" rx="5"/><path class="mail" d="M139 59h13v10h-13zM139 59.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="61">Job started</text><text class="t-note" x="160" y="75">Sent when GPUs are assigned</text>
+            <rect class="pill" x="9" y="99.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="112.8" text-anchor="middle">T − 1 h</text><path class="conn" d="M111 109H124"/><path class="tip" d="M130 109l-7 -3.5v7z"/><rect class="cell" x="130" y="90" width="197" height="38" rx="5"/><path class="mail" d="M139 104h13v10h-13zM139 104.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="106">1 hour left</text><text class="t-note" x="160" y="120">Save a checkpoint now</text>
+            <rect class="pill" x="9" y="144.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="157.8" text-anchor="middle">End (--notify)</text><path class="conn" d="M111 154H124"/><path class="tip" d="M130 154l-7 -3.5v7z"/><rect class="cell" x="130" y="135" width="197" height="38" rx="5"/><path class="mail" d="M139 149h13v10h-13zM139 149.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="151">Completed / Failed</text><text class="t-strong" x="160" y="165">Timed out / Killed / Lost</text>
+            <path class="rule" d="M9 182H327"/>
+            <rect class="pill" x="9" y="216" width="90" height="32" rx="8"/><text class="t-trig" x="54" y="229.3" text-anchor="middle">Outside GPU</text><text class="t-trig" x="54" y="242.3" text-anchor="middle">≥ 60 s</text>
+            <path class="conn" d="M99 232H112M112 232V210H124M112 232V254H124"/><path class="tip" d="M130 210l-7 -3.5v7z"/><path class="tip" d="M130 254l-7 -3.5v7z"/>
+            <rect class="cell" x="130" y="191" width="197" height="38" rx="5"/><path class="mail" d="M139 205h13v10h-13zM139 205.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="207">Report-only advisory</text><text class="t-note" x="160" y="221">Max 1 email / 6 h</text>
+            <rect class="cell stop" x="130" y="235" width="197" height="38" rx="5"/><path class="mail" d="M139 249h13v10h-13zM139 249.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="251">Enforced stop</text><text class="t-note" x="160" y="265">SIGTERM · max 1 email / 1 h</text>
+            </g>
+            <g class="lane lane-scratch" data-lane="scratch">
+            <rect class="box" x="1" y="290" width="334" height="146" rx="6"/>
+            <text class="t-lane" x="21" y="310">Scratch</text><text class="t-note" x="323" y="310" text-anchor="end">02:00 + ≤ 30 min jitter</text><text class="t-note" x="21" y="325">Days with no read and no change</text><rect class="stripe" x="9" y="299" width="3" height="28" rx="1.5"/>
+            <path class="conn" d="M60 362.5V394.5"/><path class="tip" d="M60 400.5l-3.5 -7h7z"/>
+            <rect class="pill" x="9" y="343.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="356.8" text-anchor="middle">Day 166</text><path class="conn" d="M111 353H124"/><path class="tip" d="M130 353l-7 -3.5v7z"/><rect class="cell" x="130" y="334" width="197" height="38" rx="5"/><path class="mail" d="M139 348h13v10h-13zM139 348.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="350">Nightly warning digest</text><text class="t-note" x="160" y="364">Up to 100 files listed</text>
+            <rect class="pill" x="9" y="399.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="412.8" text-anchor="middle">Day 180</text><path class="conn" d="M111 409H124"/><path class="tip" d="M130 409l-7 -3.5v7z"/><rect class="cell" x="130" y="390" width="197" height="38" rx="5"/><path class="mail" d="M139 404h13v10h-13zM139 404.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="406">Removal summary</text><text class="t-note" x="160" y="420">No removal if warning failed</text>
+            <text class="t-note" x="70" y="384">~14 d left</text>
+            </g>
+            <g class="lane lane-quota" data-lane="quota">
+            <rect class="box" x="1" y="443" width="334" height="146" rx="6"/>
+            <text class="t-lane" x="21" y="463">Home quota</text><text class="t-note" x="323" y="463" text-anchor="end">08:00 + ≤ 15 min jitter</text><text class="t-note" x="21" y="478">Soft limit 90 GiB</text><rect class="stripe" x="9" y="452" width="3" height="28" rx="1.5"/>
+            <path class="conn" d="M60 515.5V547.5"/><path class="tip" d="M60 553.5l-3.5 -7h7z"/>
+            <rect class="pill" x="9" y="496.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="509.8" text-anchor="middle">&gt; 90 GiB</text><path class="conn" d="M111 506H124"/><path class="tip" d="M130 506l-7 -3.5v7z"/><rect class="cell" x="130" y="487" width="197" height="38" rx="5"/><path class="mail" d="M139 501h13v10h-13zM139 501.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="503">Quota reminder</text><text class="t-note" x="160" y="517">Every 72 h</text>
+            <rect class="pill" x="9" y="552.5" width="102" height="19" rx="9.5"/><text class="t-trig" x="60" y="565.8" text-anchor="middle">Grace &lt; 24 h</text><path class="conn" d="M111 562H124"/><path class="tip" d="M130 562l-7 -3.5v7z"/><rect class="cell" x="130" y="543" width="197" height="38" rx="5"/><path class="mail" d="M139 557h13v10h-13zM139 557.5l6.5 5 6.5 -5"/><text class="t-strong" x="160" y="559">Urgent reminder</text><text class="t-note" x="160" y="573">Every 20 h</text>
+            <text class="t-note" x="70" y="537">grace period runs down</text>
+            </g>
+          </svg>
+          <p class="viz-env-note">Each envelope marks an email to your registered address. Not drawn: the <code>cancelled</code> email for a waiting <code>--detach --devices</code> job, listed in the table below.</p>
+        </figure>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1703,6 +3425,186 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
         activatePanel(defaultPanelId, { revealTab: false });
       }
     })();
+
+
+    /* === 01-overview-hardware.html === */
+  (function () {
+    var fig = document.getElementById("viz-hw-figure");
+    var out = document.getElementById("viz-hw-readout");
+    if (!fig || !out) {
+      return;
+    }
+
+    var gpu = "143,771 MiB HBM3e · 50 MB L2 cache · no RT cores · ~836 TFLOP/s BF16 dense measured (~989 datasheet peak)";
+    var info = {
+      gpu0: ["GPU 0", gpu],
+      gpu1: ["GPU 1", gpu],
+      gpu2: ["GPU 2", gpu],
+      gpu3: ["GPU 3", gpu],
+      nvlink: ["NVLink", "NV6 between every pair of the 4 cards; verify live with nvidia-smi topo -m"],
+      host: ["Host", "CPUs and RAM are shared by all users; each job's systemd unit sees only its assigned NVIDIA device nodes"],
+      home: ["Home", "Above 90 GiB, writes last only for the grace period; at 100 GiB they fail immediately. Check with quota -s"],
+      scratch: ["Scratch", "Files with 180 days of no read AND no change are deleted; warning email at 166 days. Not backed up"],
+      datasets: ["Datasets", "Shared lab datasets and model weights, permanently exempt from cleanup; scratch-users group can write"]
+    };
+    var idle = ["Details", "Hover over or select a GPU, the NVLink links, the host or a storage tier"];
+    var parts = Array.prototype.slice.call(fig.querySelectorAll("[data-part]"));
+    var label = document.createElement("strong");
+    var text = document.createElement("span");
+    var hovered = null;
+    var pinned = null;
+
+    function render() {
+      var active = hovered || pinned;
+      var row = info[active] || idle;
+      label.textContent = row[0];
+      text.textContent = row[1];
+      fig.setAttribute("data-active", active || "");
+      parts.forEach(function (el) {
+        var id = el.getAttribute("data-part");
+        el.classList.toggle("is-active", id === active);
+        el.setAttribute("aria-pressed", id === pinned ? "true" : "false");
+      });
+    }
+
+    function hover(id) {
+      hovered = id;
+      render();
+    }
+
+    function toggle(id) {
+      pinned = pinned === id ? null : id;
+      render();
+    }
+
+    parts.forEach(function (el) {
+      var id = el.getAttribute("data-part");
+      el.classList.add("is-live");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+      el.addEventListener("pointerenter", function (ev) {
+        if (ev.pointerType !== "touch") {
+          hover(id);
+        }
+      });
+      el.addEventListener("pointerleave", function () {
+        hover(null);
+      });
+      el.addEventListener("focus", function () {
+        if (el.matches(":focus-visible")) {
+          hover(id);
+        }
+      });
+      el.addEventListener("blur", function () {
+        hover(null);
+      });
+      el.addEventListener("click", function () {
+        toggle(id);
+      });
+      el.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          toggle(id);
+        } else if (ev.key === "Escape") {
+          pinned = null;
+          hover(null);
+        }
+      });
+    });
+
+    out.textContent = "";
+    out.appendChild(label);
+    out.appendChild(text);
+    out.hidden = false;
+    render();
+  })();
+
+    /* === 02-gpuq-scheduler.html === */
+  (function () {
+    var fig = document.getElementById("viz-gpuq-rules");
+    var seg = document.getElementById("viz-gpuq-seg");
+    if (!fig || !seg) {
+      return;
+    }
+    seg.hidden = false;
+    seg.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button");
+      if (!btn) {
+        return;
+      }
+      fig.querySelectorAll("[data-scene]").forEach(function (el) {
+        var on = el.getAttribute("data-scene") === btn.getAttribute("data-scene");
+        if (el.tagName === "BUTTON") {
+          el.setAttribute("aria-pressed", String(on));
+        } else {
+          el.hidden = !on;
+        }
+      });
+    });
+  })();
+
+    /* === 03-storage-quota.html === */
+  (function () {
+    var meter = document.getElementById("viz-stor-meter");
+    var range = document.getElementById("viz-stor-range");
+    if (!meter || !range) {
+      return;
+    }
+    var reminders = "Checked daily at 08:00; sent every 72 h, or every 20 h once grace is under 24 h";
+    var states = {
+      normal: ["Normal", "Succeed", "None"],
+      grace: ["Soft limit reached", "Succeed until the grace period shown by quota -s expires, then fail", reminders],
+      hard: ["Hard limit reached", "Fail immediately, even with grace left. File count (inodes) is not capped", reminders]
+    };
+
+    function set(name, text) {
+      var el = document.getElementById("viz-stor-" + name);
+      if (el.textContent !== text) {
+        el.textContent = text;
+      }
+    }
+
+    function render() {
+      var used = Number(range.value);
+      var state = used >= 100 ? "hard" : used >= 90 ? "grace" : "normal";
+      var room = {
+        normal: (90 - used) + " GiB to the soft limit",
+        grace: (100 - used) + " GiB to the hard limit. Get below 90 GiB to end the grace period",
+        hard: "None. Delete or move files to get below 90 GiB"
+      };
+      meter.setAttribute("data-state", state);
+      meter.style.setProperty("--used", used + "%");
+      set("value", used + " GiB");
+      set("badge", states[state][0]);
+      set("writes", states[state][1]);
+      set("mail", states[state][2]);
+      set("room", room[state]);
+      range.setAttribute("aria-valuetext", used + " GiB, " + states[state][0].toLowerCase());
+    }
+
+    range.addEventListener("input", render);
+    range.hidden = false;
+    render();
+  })();
+
+    /* === 04-env-and-alerts.html === */
+  (function () {
+    var fig = document.getElementById("viz-env-alerts");
+    var bar = document.getElementById("viz-env-filter");
+    if (!fig || !bar) {
+      return;
+    }
+    var buttons = Array.prototype.slice.call(bar.querySelectorAll("button"));
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        fig.setAttribute("data-track", btn.getAttribute("data-filter"));
+        buttons.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+      });
+    });
+    bar.hidden = false;
+  })();
   </script>
 </body>
 </html>
