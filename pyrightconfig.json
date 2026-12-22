@@ -1,0 +1,7 @@
+{
+  "typeCheckingMode": "strict",
+  "include": ["ruqola"],
+  "pythonVersion": "3.12",
+  "reportUnnecessaryTypeIgnoreComment": "error",
+  "reportMissingTypeStubs": "error"
+}

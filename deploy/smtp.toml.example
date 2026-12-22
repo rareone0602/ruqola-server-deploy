@@ -1,0 +1,11 @@
+# Copy to /etc/ruqola/smtp.toml with mode 0600 (root:root).
+# Without this file, mail notifications are cleanly disabled and scratch
+# cleanup degrades to warn-only mode without deleting files.
+enabled = true
+host = "smtp.gmail.com"
+port = 587
+username = "your-relay-account@example.com"
+password = "replace-with-rotated-app-password"
+from_addr = "your-relay-account@example.com"
+admin_email = "admin@example.com"
+timeout_s = 30.0

@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruqola Server Documentation — Mjölnir (wsserver1)</title>
+  <meta name="description" content="User documentation for the Ruqola GPU server (Mjölnir / wsserver1): 4x NVIDIA H200 NVL, gpuq scheduler, /scratch retention, home quotas, environment, and troubleshooting.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-subtle: #eff6ff;
+      --code-bg: #f1f5f9;
+      --code-block-bg: #f8fafc;
+      --info-bg: #f0f9ff;
+      --info-border: #0284c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #d97706;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sidebar-w: 272px;
+      --radius: 6px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f172a;
+        --bg-subtle: #1e293b;
+        --bg-hover: #334155;
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --border: #334155;
+        --border-strong: #475569;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --accent-subtle: #172554;
+        --code-bg: #1e293b;
+        --code-block-bg: #0b1120;
+        --info-bg: #0c2d48;
+        --info-border: #38bdf8;
+        --warn-bg: #3b2305;
+        --warn-border: #f59e0b;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-strong: #475569;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-subtle: #172554;
+      --code-bg: #1e293b;
+      --code-block-bg: #0b1120;
+      --info-bg: #0c2d48;
+      --info-border: #38bdf8;
+      --warn-bg: #3b2305;
+      --warn-border: #f59e0b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1.5rem;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.5rem 0.9rem;
+      z-index: 100;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+      border-radius: var(--radius);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-subtle);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+      font-family: var(--font-mono);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .theme-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .nav-filter-wrap {
+      display: none;
+    }
+
+    .js-enabled .nav-filter-wrap {
+      display: block;
+    }
+
+    .js-only {
+      display: none;
+    }
+
+    .js-enabled .js-only {
+      display: inline-flex;
+    }
+
+    .nav-filter {
+      width: 100%;
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .nav-filter:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .nav-group {
+      margin-top: 0.35rem;
+    }
+
+    .nav-group:first-child {
+      margin-top: 0;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.3rem 0.55rem;
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+
+    .nav-sublist {
+      list-style: none;
+      margin: 0.1rem 0 0.25rem;
+      padding-left: 0.75rem;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .nav-sublink {
+      display: block;
+      padding: 0.22rem 0.5rem;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+
+    .nav-sublink:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-sublink.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-hidden {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    .mobile-nav summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .mobile-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.9rem;
+      margin-top: 0.65rem;
+      font-size: 0.86rem;
+    }
+
+    .content {
+      max-width: 900px;
+      width: 100%;
+      padding: 2rem 2.5rem 4rem;
+    }
+
+    .page-header {
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .page-header h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.95rem;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-top: 1.15rem;
+    }
+
+    .spec-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.65rem 0.8rem;
+    }
+
+    .spec-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .spec-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    section {
+      margin-top: 2.5rem;
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      line-height: 1.3;
+      margin: 0 0 0.85rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      line-height: 1.35;
+      margin: 1.5rem 0 0.55rem;
+    }
+
+    .anchor-link {
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-left: 0.35rem;
+      opacity: 0;
+      text-decoration: none;
+      font-size: 0.88em;
+    }
+
+    h2:hover .anchor-link,
+    h3:hover .anchor-link,
+    .anchor-link:focus {
+      opacity: 1;
+      text-decoration: none;
+    }
+
+    p {
+      margin: 0 0 0.85rem;
+    }
+
+    ul, ol {
+      margin: 0 0 0.95rem;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.35rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.36rem;
+      border-radius: 4px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 0.75rem 0 1.1rem;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--code-block-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      border-radius: 0;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      background: var(--bg-hover);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.75rem 0 1.15rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.58rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
+      font-weight: 600;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .callout {
+      border-left: 3px solid var(--info-border);
+      background: var(--info-bg);
+      padding: 0.75rem 1rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 0.9rem 0 1.1rem;
+      font-size: 0.92rem;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .site-footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 959px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .content {
+        padding: 1.4rem 1.15rem 3rem;
+      }
+
+      .page-header h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="mobile-nav">
+    <details>
+      <summary>Navigation — Ruqola Server Docs</summary>
+      <div class="mobile-nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#gpuq">GPU Queue</a>
+        <a href="#scratch">Scratch Storage</a>
+        <a href="#quota">Home Quota</a>
+        <a href="#environment">Environment</a>
+        <a href="#notifications">Notifications</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+      </div>
+    </details>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Sidebar navigation">
+      <div class="brand">
+        <div>
+          <div class="brand-title">Ruqola Server Docs</div>
+          <div class="brand-sub">Mjölnir · wsserver1</div>
+        </div>
+        <button type="button" class="theme-btn js-only" id="theme-toggle" aria-label="Toggle color theme">Theme</button>
+      </div>
+
+      <div class="nav-filter-wrap">
+        <label class="skip-link" for="nav-filter">Filter sections</label>
+        <input type="search" id="nav-filter" class="nav-filter" placeholder="Filter sections..." autocomplete="off">
+      </div>
+
+      <nav aria-label="Documentation sections">
+        <ul class="nav-list" id="nav-list">
+          <li class="nav-group">
+            <a class="nav-link" href="#overview">1. Overview &amp; Hardware</a>
+            <ul class="nav-sublist">
+              <li><a class="nav-sublink" href="#rules-summary">Rules at a Glance</a></li>
+              <li><a class="nav-sublink" href="#hardware">H200 NVL Specs</a></li>
+              <li><a class="nav-sublink" href="#hopper">The Hopper (NUS)</a></li>
+            </ul>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#gpuq">2. GPU Queue (gpuq)</a>
+            <ul class="nav-sublist">
+              <li><a class="nav-sublink" href="#gpuq-quickstart">Quick Start</a></li>
+              <li><a class="nav-sublink" href="#gpuq-commands">Commands</a></li>
+              <li><a class="nav-sublink" href="#gpuq-rules">Scheduling Rules</a></li>
+              <li><a class="nav-sublink" href="#gpuq-submit-options">Submit Options</a></li>
+              <li><a class="nav-sublink" href="#gpuq-sharing">Sharing Your Own GPU</a></li>
+              <li><a class="nav-sublink" href="#gpuq-modes">Attached, Detached &amp; Shell</a></li>
+              <li><a class="nav-sublink" href="#gpuq-json">JSON Output &amp; Sweeps</a></li>
+              <li><a class="nav-sublink" href="#gpuq-enforcement">Outside GPU Use</a></li>
+            </ul>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#scratch">3. Scratch Storage (/scratch)</a>
+            <ul class="nav-sublist">
+              <li><a class="nav-sublink" href="#scratch-policy">180-Day Policy</a></li>
+              <li><a class="nav-sublink" href="#scratch-layout">Directory Layout</a></li>
+              <li><a class="nav-sublink" href="#scratch-commands">Check &amp; Refresh Files</a></li>
+            </ul>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#quota">4. Home Directory Quota (~)</a>
+            <ul class="nav-sublist">
+              <li><a class="nav-sublink" href="#quota-limits">Limits &amp; Schedule</a></li>
+              <li><a class="nav-sublink" href="#quota-commands">Freeing Space</a></li>
+            </ul>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#environment">5. Environment &amp; Workflows</a>
+            <ul class="nav-sublist">
+              <li><a class="nav-sublink" href="#env-vars">Managed Environment</a></li>
+              <li><a class="nav-sublink" href="#env-python">venv / uv &amp; tmux</a></li>
+              <li><a class="nav-sublink" href="#env-workflows">Multi-GPU &amp; Jupyter</a></li>
+            </ul>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#notifications">6. Email Notifications</a>
+          </li>
+          <li class="nav-group">
+            <a class="nav-link" href="#troubleshooting">7. Troubleshooting</a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="page-header">
+        <h1>Ruqola Server Documentation</h1>
+        <p class="lead">Reference manual for lab members using <strong>Mjölnir</strong> (<code>wsserver1</code>, NTU) — GPU scheduling via <code>gpuq</code>, storage retention, disk quotas, and workflows.</p>
+        <div class="spec-strip">
+          <div class="spec-card">
+            <div class="spec-label">GPUs</div>
+            <div class="spec-value">4× NVIDIA H200 NVL</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">VRAM</div>
+            <div class="spec-value">140.4 GiB / card</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">CPU &amp; RAM</div>
+            <div class="spec-value">256 CPUs · 755 GiB</div>
+          </div>
+          <div class="spec-card">
+            <div class="spec-label">OS</div>
+            <div class="spec-value">Ubuntu 24.04 LTS</div>
+          </div>
+        </div>
+      </header>
+
+      <section id="overview">
+        <h2>1. Overview &amp; Hardware <a class="anchor-link" href="#overview" aria-label="Link to Overview">#</a></h2>
+        <p><strong>Mjölnir</strong> (hostname <code>wsserver1</code>, hosted at NTU) is the lab's shared GPU server for everyday experiments, prototyping, and single-node multi-GPU training. All GPU allocations are managed by <code>gpuq</code>.</p>
+
+        <h3 id="rules-summary">Rules at a Glance <a class="anchor-link" href="#rules-summary" aria-label="Link to Rules at a Glance">#</a></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Setting</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GPU Access</strong></td>
+                <td>Run all GPU work through <code>gpuq submit</code> or <code>gpuq shell</code>. Outside GPU use is logged, blocks scheduling on that card, and is stopped for enrolled accounts after 60 s.</td>
+              </tr>
+              <tr>
+                <td><strong>Max Job Runtime</strong></td>
+                <td><strong>48 hours</strong> per job (<code>SIGTERM</code>, then <code>SIGKILL</code> 10 s later). A warning email is sent 1 hour before expiry. Checkpoint and resubmit for longer runs.</td>
+              </tr>
+              <tr>
+                <td><strong>Fair-Share Order</strong></td>
+                <td>Continuous decayed fair-share with a <strong>7-day</strong> (168-hour) half-life. Least recent card-hours held goes first.</td>
+              </tr>
+              <tr>
+                <td><strong>Starvation Protection</strong></td>
+                <td><strong>8-hour</strong> FIFO promotion for your oldest queued job when you hold no cards (placed behind existing multi-card promises).</td>
+              </tr>
+              <tr>
+                <td><strong>Card Exclusivity</strong></td>
+                <td>Cards allocated to your job belong exclusively to you. Share your own card with <code>-m GB</code> or <code>--devices N</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Home Directory (<code>~</code>)</strong></td>
+                <td><strong>90 GiB</strong> (<code>90G</code>) soft / <strong>100 GiB</strong> (<code>100G</code>) hard quota. Check with <code>quota -s</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Scratch (<code>/scratch</code>)</strong></td>
+                <td>Files with <strong>180 days</strong> of no read AND no change are deleted automatically; warning email at <strong>166 days</strong> (~14 days notice). <code>/scratch/datasets/</code> is exempt.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="hardware">Mjölnir Hardware Specifications <a class="anchor-link" href="#hardware" aria-label="Link to Hardware Specifications">#</a></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Specification</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Host</strong></td>
+                <td><code>wsserver1</code> (Mjölnir, NTU), Ubuntu 24.04 LTS</td>
+              </tr>
+              <tr>
+                <td><strong>GPUs</strong></td>
+                <td>4× NVIDIA H200 NVL (indices <code>0, 1, 2, 3</code>), Hopper architecture (compute capability <code>9.0</code>), 132 SMs per card, no RT cores</td>
+              </tr>
+              <tr>
+                <td><strong>GPU Memory</strong></td>
+                <td>143,771 MiB (≈ 140.4 GiB) HBM3e per GPU (~561.6 GiB total), 4,800 GB/s bandwidth, 50 MB L2 cache</td>
+              </tr>
+              <tr>
+                <td><strong>Interconnect</strong></td>
+                <td>NVLink <code>NV6</code> across all 4 cards (verify live with <code>nvidia-smi topo -m</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Tensor Throughput</strong></td>
+                <td>~836 TFLOP/s BF16 dense measured on this server (~989 TFLOP/s datasheet peak)</td>
+              </tr>
+              <tr>
+                <td><strong>Host CPU &amp; RAM</strong></td>
+                <td>256 logical CPUs, 755 GiB system RAM (shared across all users)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Always treat live <code>nvidia-smi</code> output as authoritative for the current driver version and CUDA runtime.</p>
+
+        <h3 id="hopper">The Hopper (NUS) <a class="anchor-link" href="#hopper" aria-label="Link to The Hopper">#</a></h3>
+        <p><strong>The Hopper</strong> is a separate multi-node HPC cluster (H100/H200) operated by NUS Research Computing using PBS Pro and Singularity/Apptainer containers. Use Hopper for very large or multi-node training runs that exceed Mjölnir's 4 cards; contact NUS Research Computing or the server administrator for access procedures.</p>
+      </section>
+
+      <section id="gpuq">
+        <h2>2. GPU Queue (<code>gpuq</code>) <a class="anchor-link" href="#gpuq" aria-label="Link to GPU Queue">#</a></h2>
+        <p><code>gpuq</code> queues jobs, isolates each job inside its own confined transient systemd unit (<code>gpuq.slice</code>), and exposes only the GPU devices allocated to that job.</p>
+
+        <h3 id="gpuq-quickstart">Quick Start <a class="anchor-link" href="#gpuq-quickstart" aria-label="Link to Quick Start">#</a></h3>
+        <div class="code-wrap">
+          <pre><code>tmux new -s train
+source ~/venvs/myenv/bin/activate
+gpuq submit -- python train.py</code></pre>
+        </div>
+        <p>Detach from <code>tmux</code> with <code>Ctrl-b d</code> and return later with <code>tmux attach -t train</code>. To submit without keeping a terminal open:</p>
+        <div class="code-wrap">
+          <pre><code>gpuq submit --detach --name run1 -- python train.py
+# Prints the job ID; stdout/stderr are written to ~/gpuq-logs/&lt;id&gt;.log</code></pre>
+        </div>
+
+        <h3 id="gpuq-commands">User Commands <a class="anchor-link" href="#gpuq-commands" aria-label="Link to User Commands">#</a></h3>
+        <p><code>gpuq</code> provides seven user commands:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Purpose</th>
+                <th>Common Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gpuq submit</code></td>
+                <td>Queue and run a command on allocated GPU(s)</td>
+                <td><code>gpuq submit -g 2 -- torchrun --nproc_per_node=2 train.py</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq shell</code></td>
+                <td>Open an interactive shell on allocated GPU(s)</td>
+                <td><code>gpuq shell</code> · <code>gpuq shell -g 2</code> · <code>gpuq shell --devices 2</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq status</code></td>
+                <td>Show cards, running jobs, ordered queue, joins, and outside GPU use</td>
+                <td><code>gpuq status</code> · <code>gpuq status --json</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq why</code></td>
+                <td>Explain why a specific job is waiting and when it should start</td>
+                <td><code>gpuq why 123456789</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq share</code></td>
+                <td>Show recent decayed fair-share card-hours and queue positions</td>
+                <td><code>gpuq share</code> · <code>gpuq share --all</code> · <code>gpuq share --json</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq history</code></td>
+                <td>Read recent finished jobs from the public ledger (works offline)</td>
+                <td><code>gpuq history</code> · <code>gpuq history -n 50</code> · <code>gpuq history --all</code> · <code>gpuq history --events</code> · <code>gpuq history --json</code></td>
+              </tr>
+              <tr>
+                <td><code>gpuq kill</code></td>
+                <td>Stop your running job(s) or cancel your queued job(s)</td>
+                <td><code>gpuq kill 123456789</code> · <code>gpuq kill --mine</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="gpuq-rules">Scheduling &amp; Confinement Rules <a class="anchor-link" href="#gpuq-rules" aria-label="Link to Scheduling Rules">#</a></h3>
+        <ul>
+          <li><strong>48-hour maximum runtime:</strong> Every job may run for up to <strong>48 hours</strong>. At the deadline, systemd sends <code>SIGTERM</code>, followed by <code>SIGKILL</code> <strong>10 s</strong> later. A warning email is sent 1 hour before stop. For a shorter cap, wrap your command with <code>timeout 4h python train.py</code>.</li>
+          <li><strong>Continuous decayed fair-share (7-day half-life):</strong> Each user is charged for distinct GPUs held per hour. Stacking multiple jobs of your own on one card still counts as one card-hour per hour. Past usage fades continuously by half every <strong>7 days</strong> (168 hours). When cards are contested, the user with the lowest recent decayed usage goes first (ties broken by submission time, then job ID).</li>
+          <li><strong>8-hour FIFO starvation promotion:</strong> If you currently hold <strong>no GPUs</strong> and your oldest queued job has waited at least <strong>8 hours</strong>, that single oldest job is promoted in arrival order ahead of regular fair-share ordering (behind existing multi-card promises and <code>--devices</code> joins). Your other queued jobs remain at normal fair-share priority.</li>
+          <li><strong>Multi-GPU reservations &amp; backfill:</strong> The first feasible blocked job receives a reservation. A <code>2+</code> GPU job keeps its promised reservation across planning passes; later jobs may backfill only if they finish before the reserved cards are needed.</li>
+          <li><strong>Hardware GPU confinement:</strong> Each job runs in a transient systemd unit with a closed device policy exposing only its assigned NVIDIA device nodes. Inside the job:
+            <ul>
+              <li><code>CUDA_VISIBLE_DEVICES</code> is set to <code>0</code>, <code>0,1</code>, … (your first card is always <code>cuda:0</code>).</li>
+              <li><code>GPUQ_GPUS</code> contains the host GPU indices as shown by <code>gpuq status</code>.</li>
+              <li><code>GPUQ_JOB_ID</code> contains the job ID.</li>
+              <li><code>GPUQ_DEADLINE</code> contains the job stop deadline in Unix epoch seconds.</li>
+              <li><code>nvidia-smi</code> inside the job lists only your allocated cards. Do not override <code>CUDA_VISIBLE_DEVICES</code>.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3 id="gpuq-submit-options"><code>gpuq submit</code> Options <a class="anchor-link" href="#gpuq-submit-options" aria-label="Link to Submit Options">#</a></h3>
+        <p>Pass your command after <code>--</code> (or via <code>--command</code>). <code>gpuq</code> executes the command directly without invoking a shell.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Option</th>
+                <th>Description</th>
+                <th>Default</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>-g N</code>, <code>--gpus N</code></td>
+                <td>Number of whole GPUs to allocate (1 to 4).</td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
+                <td><code>-m GB</code>, <code>--memory GB</code></td>
+                <td>VRAM required in GB. Tries cards your own jobs already hold where at least <code>GB</code> is free; otherwise waits in line for an empty card.</td>
+                <td>None (empty card)</td>
+              </tr>
+              <tr>
+                <td><code>--devices N[,N...]</code></td>
+                <td>Join card(s) already held by your running job(s). Skips the queue once enough VRAM is free (at least 2 GB). Refused on cards you do not hold.</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><code>--detach</code></td>
+                <td>Return immediately and print the job ID. Output is logged to <code>~/gpuq-logs/&lt;id&gt;.log</code> and the job survives logout.</td>
+                <td>Off (attached)</td>
+              </tr>
+              <tr>
+                <td><code>--name TEXT</code></td>
+                <td>Short label displayed in <code>gpuq status</code> and <code>gpuq history</code>.</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><code>--notify</code></td>
+                <td>Boolean flag: send a completion email to your account's registered address when the job ends.</td>
+                <td>Off</td>
+              </tr>
+              <tr>
+                <td><code>--max-share FLOAT</code></td>
+                <td>Atomically refuse submission with exit code <code>75</code> if your current decayed fair-share usage (card-hours) is at or above <code>FLOAT</code>.</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><code>--command "..."</code></td>
+                <td>Supply the command as a single shell-tokenized string instead of after <code>--</code> (still not executed by a shell).</td>
+                <td>None</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="gpuq-sharing">Sharing Your Own GPU <a class="anchor-link" href="#gpuq-sharing" aria-label="Link to Sharing Your Own GPU">#</a></h3>
+        <p>Cards held by your job are exclusively yours: no other user's job is scheduled onto them. You can co-locate your own smaller tasks (evaluations, debugging, interactive checks) on your running cards without paying extra fair-share:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flags Used</th>
+                <th>Placement</th>
+                <th>Waits in Queue?</th>
+                <th>Deadline</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Neither <code>-m</code> nor <code>--devices</code></td>
+                <td>Whole empty card(s)</td>
+                <td>Yes</td>
+                <td>48 hours from start</td>
+              </tr>
+              <tr>
+                <td><code>-m X</code></td>
+                <td>Your own running card with ≥ <code>X</code> GB free, else a free card</td>
+                <td>Yes (if no room on own card)</td>
+                <td>48 hours from start</td>
+              </tr>
+              <tr>
+                <td><code>--devices N</code> (optional <code>-m X</code>)</td>
+                <td>Your running card <code>N</code> only (requires ≥ 2 GB free)</td>
+                <td>No (waits only for VRAM room)</td>
+                <td>Earliest deadline of your existing hold(s) on card <code>N</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-wrap">
+          <pre><code>gpuq status                                            # verify your job runs on GPU 2
+gpuq submit --devices 2 -m 10 -- python eval_ckpt.py   # join GPU 2 once 10 GB is free
+gpuq shell --devices 2                                 # interactive shell beside your job on GPU 2</code></pre>
+        </div>
+        <p>If all of your existing holds on card <code>N</code> finish before room opens, the waiting <code>--devices</code> job is cancelled automatically. Sharing a card shares its compute throughput as well as VRAM.</p>
+
+        <h3 id="gpuq-modes">Attached, Detached, Shell &amp; Exit Codes <a class="anchor-link" href="#gpuq-modes" aria-label="Link to Job Modes">#</a></h3>
+        <ul>
+          <li><strong>Attached (default):</strong> Streams stdin/stdout/stderr directly to your terminal and exits with the job's exit code (<code>128 + signal</code> if signalled, e.g., <code>143</code> for <code>SIGTERM</code>, <code>130</code> for <code>Ctrl-C</code>). If the terminal closes or SSH drops, the job is stopped — always wrap attached jobs in <code>tmux</code>. If <code>gpuqd</code> restarts, the client retries reconnecting for up to 100 s within the daemon's 120 s reattach window while the job keeps running.</li>
+          <li><strong>Detached (<code>--detach</code>):</strong> Prints the job ID, writes output to <code>~/gpuq-logs/&lt;id&gt;.log</code>, and survives disconnecting from SSH. Follow progress with <code>tail -f ~/gpuq-logs/&lt;id&gt;.log</code>.</li>
+          <li><strong>Interactive shell (<code>gpuq shell</code>):</strong> Requires a TTY (interactive terminal or <code>tmux</code>). Accepts <code>-g</code>, <code>-m</code>, <code>--devices</code>, and <code>--name</code>. Exiting the shell ends the job.</li>
+          <li><strong>History results &amp; command privacy:</strong> <code>gpuq history</code> reports <code>completed</code> (exit 0), <code>failed</code> (non-zero exit), <code>timed_out</code> (hit 48 h limit), <code>killed</code> (signal / <code>gpuq kill</code> / closed terminal), or <code>lost*</code> (synthetic record when a unit vanished without an exit receipt). For privacy, <code>gpuq status</code> and the public history ledger display a sanitized command summary (executable and script/module name only, omitting CLI flags and inline secrets).</li>
+        </ul>
+
+        <h3 id="gpuq-json">Machine-Readable JSON &amp; Polite Sweeps <a class="anchor-link" href="#gpuq-json" aria-label="Link to JSON Output and Sweeps">#</a></h3>
+        <p>Use <code>--json</code> for scripts and monitoring dashboards, and <code>--max-share</code> to prevent automated sweeps from monopolizing fair-share:</p>
+        <div class="code-wrap">
+          <pre><code># Machine-readable inspection
+gpuq status --json | python3 -m json.tool
+gpuq share --json
+gpuq share --all --json
+gpuq history --json | head -n 5</code></pre>
+        </div>
+        <div class="code-wrap">
+          <pre><code># Polite automated sweep: stop submitting once recent fair-share reaches 40 card-hours
+source ~/venvs/myenv/bin/activate
+for lr in 1e-4 3e-4 1e-3; do
+  rc=0
+  gpuq submit --detach --notify --max-share 40 --name "lr-$lr" -- python train.py --lr "$lr" || rc=$?
+  if [ "$rc" -eq 75 ]; then
+    echo "Fair-share ceiling reached (exit 75); pausing sweep."
+    break
+  elif [ "$rc" -ne 0 ]; then
+    exit "$rc"
+  fi
+done</code></pre>
+        </div>
+        <p>Because <code>--max-share</code> is checked atomically inside <code>gpuqd</code> when admitting the job, it avoids race conditions between checking <code>gpuq share</code> and submitting.</p>
+
+        <h3 id="gpuq-enforcement">GPU Use Outside <code>gpuq</code> <a class="anchor-link" href="#gpuq-enforcement" aria-label="Link to Outside GPU Use">#</a></h3>
+        <div class="callout warn">
+          <p><strong>Run all GPU workloads through <code>gpuq</code></strong> — including quick <code>python3 -c</code> checks, Jupyter kernels, and IDE sessions.</p>
+          <p>Any GPU process running outside <code>gpuq</code> is always observed, logged, shown in <code>gpuq status</code>, and <strong>blocks scheduling on that card</strong> until it exits. In report-only mode, human user accounts receive an advisory email (at most once every 6 hours) after 60 seconds of continuous outside use. When enforcement is active for your account, outside GPU user-session processes are automatically stopped after <strong>60 seconds</strong> of continuous observation (<code>SIGTERM</code> plus a rate-limited notification email, followed by <code>SIGKILL</code> after the 10 s grace on the next 30 s pass).</p>
+        </div>
+      </section>
+
+      <section id="scratch">
+        <h2>3. Scratch Storage (<code>/scratch</code>) <a class="anchor-link" href="#scratch" aria-label="Link to Scratch Storage">#</a></h2>
+        <p><code>/scratch</code> provides high-capacity shared disk space for datasets, checkpoints, and intermediate outputs. It is <strong>not backed up</strong> — keep copies of irreplaceable code, weights, and results off the server.</p>
+
+        <h3 id="scratch-policy">180-Day Retention Policy <a class="anchor-link" href="#scratch-policy" aria-label="Link to 180-Day Policy">#</a></h3>
+        <ul>
+          <li><strong>Deletion threshold:</strong> Any file under <code>/scratch/users/</code>, <code>/scratch/shared/</code>, or <code>/scratch/temp/</code> that has gone <strong>180 days</strong> with <strong>no read AND no change</strong> (both <code>atime</code> and <code>ctime</code> older than 180 days) is deleted automatically.</li>
+          <li><strong>What resets the clock:</strong> Reading a file updates <code>atime</code>; modifying, copying, unzipping, or moving an individual file updates <code>ctime</code>. Note that moving a whole directory into <code>/scratch</code> does <em>not</em> update the timestamps of files inside it.</li>
+          <li><strong>166-day warning digest:</strong> After <strong>166 days</strong> without read or change (~14 days before removal), you receive a nightly warning email listing up to 100 soonest-expiring files and a <code>find</code> command for the rest. On the first cleanup run or after any &gt;7-day warning outage, cleanup runs warn-only (including files already past 180 days) and resumes deletion on the next night.</li>
+          <li><strong>Fail-safe warning guarantee:</strong> Nightly cleanup runs at <strong>02:00</strong> (+ up to 30 minutes jitter). If mail is unconfigured, your account has no registered email, or sending your warning digest fails, <strong>deletion is skipped for your files</strong>.</li>
+          <li><strong>Exempt directory:</strong> <code>/scratch/datasets/</code> is permanently exempt from automatic cleanup.</li>
+          <li><strong>Empty directories &amp; manifests:</strong> Empty subdirectories in cleaned paths are removed after 180 days (top-level <code>/scratch/users/&lt;you&gt;/</code> is preserved). Deletion manifests are recorded and retained by the administrator; contact the server administrator if you need a deleted path looked up.</li>
+        </ul>
+
+        <h3 id="scratch-layout">Directory Layout <a class="anchor-link" href="#scratch-layout" aria-label="Link to Directory Layout">#</a></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Path</th>
+                <th>Purpose</th>
+                <th>Who Can Write</th>
+                <th>Retention / Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/scratch/users/&lt;you&gt;/</code></td>
+                <td>Personal checkpoints, training data, working caches</td>
+                <td>You</td>
+                <td>Cleaned after 180 days unused</td>
+              </tr>
+              <tr>
+                <td><code>/scratch/datasets/</code></td>
+                <td>Shared lab datasets &amp; model weights (manually placed or symlinked)</td>
+                <td><code>scratch-users</code> group</td>
+                <td><strong>Exempt</strong> (never auto-cleaned)</td>
+              </tr>
+              <tr>
+                <td><code>/scratch/shared/</code></td>
+                <td>Collaborative working files shared across the lab</td>
+                <td><code>scratch-users</code> group</td>
+                <td>Cleaned after 180 days unused</td>
+              </tr>
+              <tr>
+                <td><code>/scratch/temp/</code></td>
+                <td>Short-lived scratch space (sticky bit, like <code>/tmp</code>)</td>
+                <td>Everyone (owner-only delete)</td>
+                <td>Cleaned after 180 days unused</td>
+              </tr>
+              <tr>
+                <td><code>~</code> (home directory)</td>
+                <td>Source code, virtualenvs (<code>~/venvs/</code>), configs</td>
+                <td>You</td>
+                <td>Not auto-cleaned; <strong>90 GiB soft / 100 GiB hard</strong> quota</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="scratch-commands">Checking Space &amp; Refreshing Files <a class="anchor-link" href="#scratch-commands" aria-label="Link to Checking Scratch Files">#</a></h3>
+        <div class="code-wrap">
+          <pre><code># Check filesystem capacity and your personal scratch usage
+df -h /scratch
+du -sh /scratch/users/$USER
+
+# List files in the 166-day warning window or past the 180-day deletion mark
+find /scratch/users/$USER -type f -atime +166 -ctime +166
+find /scratch/users/$USER -type f -atime +180 -ctime +180
+
+# Inspect exact Access and Change timestamps on a file
+stat /scratch/users/$USER/my_project/checkpoint.pt
+
+# Refresh timestamps on a file or directory tree you still need
+touch /scratch/users/$USER/my_project/checkpoint.pt
+find /scratch/users/$USER/my_project -type f -exec touch {} +
+
+# Symlink shared datasets instead of duplicating them
+ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</code></pre>
+        </div>
+      </section>
+
+      <section id="quota">
+        <h2>4. Home Directory Quota (<code>~</code>) <a class="anchor-link" href="#quota" aria-label="Link to Home Directory Quota">#</a></h2>
+        <p>Your home directory resides on the root filesystem (<code>/</code>) and is intended for source code, Python virtual environments (<code>~/venvs/</code>), scripts, and small configuration files.</p>
+
+        <h3 id="quota-limits">Limits &amp; Daily Check <a class="anchor-link" href="#quota-limits" aria-label="Link to Quota Limits">#</a></h3>
+        <ul>
+          <li><strong>Soft limit:</strong> <strong>90 GiB</strong> (<code>90G</code>). Once exceeded, writes succeed temporarily during the grace period shown by <code>quota -s</code>; when grace expires, writes fail until usage drops below 90 GiB.</li>
+          <li><strong>Hard limit:</strong> <strong>100 GiB</strong> (<code>100G</code>). Writes fail immediately at 100 GiB. File count (inodes) is not capped.</li>
+          <li><strong>Daily reminder check:</strong> Runs daily at <strong>08:00</strong> (+ up to 15 min jitter). Reminder emails are throttled to once every <strong>72 hours</strong> normally, and once every <strong>24 hours</strong> when remaining grace is under 24 hours.</li>
+        </ul>
+
+        <h3 id="quota-commands">Checking &amp; Freeing Space <a class="anchor-link" href="#quota-commands" aria-label="Link to Freeing Space">#</a></h3>
+        <div class="code-wrap">
+          <pre><code># Show current usage, soft/hard limits, and grace period
+quota -s
+
+# Find the largest top-level directories in your home
+du -h --max-depth=1 ~ | sort -hr | head -20
+
+# Clear pip download cache
+pip cache purge</code></pre>
+        </div>
+        <ul>
+          <li>Keep Python virtualenvs in <code>~/venvs/</code> — do <em>not</em> place venvs under <code>/scratch</code>, where untouched library files would be deleted after 180 days.</li>
+          <li>Move checkpoints, datasets, and large experiment outputs to <code>/scratch/users/$USER/</code>.</li>
+          <li>Login shells automatically redirect large replaceable ML/package caches (<code>HF_HUB_CACHE</code>, <code>HF_DATASETS_CACHE</code>, <code>HF_XET_CACHE</code>, <code>TORCH_HOME</code>, and <code>PIP_CACHE_DIR</code>) to your private (<code>0750</code>) <code>/scratch/users/$USER/.cache/</code> while keeping <code>HF_HOME</code> (tokens/config) and <code>uv</code> cache in <code>~</code>. Clean any older cached weights left in <code>~/.cache/huggingface</code> (keeping your token), or override <code>HF_HUB_CACHE</code> in <code>~/.bashrc</code> if you want a custom Hugging Face cache location.</li>
+        </ul>
+      </section>
+
+      <section id="environment">
+        <h2>5. Environment &amp; Workflows <a class="anchor-link" href="#environment" aria-label="Link to Environment and Workflows">#</a></h2>
+
+        <h3 id="env-vars">Managed Login Environment <a class="anchor-link" href="#env-vars" aria-label="Link to Managed Environment">#</a></h3>
+        <p>Ruqola configures the following variables system-wide via <code>/etc/environment</code>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Value</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>CUDA_HOME</code></td>
+                <td><code>/usr/local/cuda</code></td>
+                <td>CUDA toolkit root.</td>
+              </tr>
+              <tr>
+                <td><code>PATH</code></td>
+                <td><code>...:/usr/local/cuda/bin</code></td>
+                <td>Appends <code>/usr/local/cuda/bin</code> to standard system binary paths.</td>
+              </tr>
+              <tr>
+                <td><code>OMP_NUM_THREADS</code></td>
+                <td><code>8</code></td>
+                <td>Caps OpenMP thread count to prevent oversubscription across shared CPUs. Raise for heavy CPU-only jobs; set <code>OMP_NUM_THREADS=1</code> when using <code>joblib</code> with <code>n_jobs=-1</code>.</td>
+              </tr>
+              <tr>
+                <td><code>CUDA_DEVICE_ORDER</code></td>
+                <td><code>PCI_BUS_ID</code></td>
+                <td>Matches CUDA device ordering to PCI bus IDs shown by <code>nvidia-smi</code>.</td>
+              </tr>
+              <tr>
+                <td><code>PYTHONUNBUFFERED</code></td>
+                <td><code>1</code></td>
+                <td>Flushes Python stdout/stderr immediately so detached <code>gpuq</code> logs stream live.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For login shells when your personal (<code>0750</code>) <code>/scratch/users/$USER</code> directory exists and is writable, <code>/etc/profile.d/ruqola.sh</code> sets replaceable cache defaults while keeping <code>HF_HOME</code> (tokens/config) and <code>uv</code> cache private on home (<code>~</code>):</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Default Value</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>HF_HUB_CACHE</code></td>
+                <td><code>/scratch/users/$USER/.cache/huggingface/hub</code></td>
+                <td>Hugging Face Hub model weights and repo snapshots.</td>
+              </tr>
+              <tr>
+                <td><code>HF_DATASETS_CACHE</code></td>
+                <td><code>/scratch/users/$USER/.cache/huggingface/datasets</code></td>
+                <td>Hugging Face Datasets cache.</td>
+              </tr>
+              <tr>
+                <td><code>HF_XET_CACHE</code></td>
+                <td><code>/scratch/users/$USER/.cache/huggingface/xet</code></td>
+                <td>Hugging Face Xet chunk cache.</td>
+              </tr>
+              <tr>
+                <td><code>TORCH_HOME</code></td>
+                <td><code>/scratch/users/$USER/.cache/torch</code></td>
+                <td>PyTorch Hub and <code>torchvision</code> pretrained weights.</td>
+              </tr>
+              <tr>
+                <td><code>PIP_CACHE_DIR</code></td>
+                <td><code>/scratch/users/$USER/.cache/pip</code></td>
+                <td><code>pip</code> wheel and download cache.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Custom cache overrides, shared datasets &amp; non-login shells:</strong> Ruqola intentionally does <em>not</em> set a global shared <code>HF_HOME</code> so personal Hugging Face tokens stay private in <code>~/.cache/huggingface</code>. To override the Hugging Face model cache path in <code>~/.bashrc</code>, set <code>HF_HUB_CACHE</code> (not <code>HF_HOME</code>, because <code>HF_HUB_CACHE</code> from <code>/etc/profile.d/ruqola.sh</code> takes precedence over <code>HF_HOME</code>). Use <code>/scratch/datasets/</code> for manually placed or symlinked shared datasets and weights. In non-login shells (such as non-login SSH commands, cron jobs, or IDE terminals that skip <code>/etc/profile.d/</code>), run <code>. /etc/profile.d/ruqola.sh</code> to load these scratch cache defaults.</p>
+        <div class="callout">
+          <p><strong>Do not set <code>CUDA_VISIBLE_DEVICES</code> in <code>~/.bashrc</code>.</strong> <code>gpuq</code> sets it per job to match the confined devices allocated to that job.</p>
+        </div>
+
+        <h3 id="env-python">Python Environments (<code>venv</code> / <code>uv</code>), <code>tmux</code> &amp; Shells <a class="anchor-link" href="#env-python" aria-label="Link to Python Environments">#</a></h3>
+        <p>The system ships <code>python3</code> (externally managed; no <code>conda</code>). Create isolated environments under <code>~/venvs/</code> using stdlib <code>venv</code> or <code>uv</code>:</p>
+        <div class="code-wrap">
+          <pre><code># Using stdlib venv
+python3 -m venv ~/venvs/myenv
+source ~/venvs/myenv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# Or using uv (if installed in ~/.local/bin)
+uv venv ~/venvs/myenv
+source ~/venvs/myenv/bin/activate
+uv pip install -r requirements.txt</code></pre>
+        </div>
+        <p>Because <code>gpuq submit</code> runs commands directly without a shell, wrap pipelines, redirects, or chained commands in <code>bash -c</code> — <strong>never</strong> <code>bash -lc</code> (a login shell resets <code>PATH</code> and drops your activated venv):</p>
+        <div class="code-wrap">
+          <pre><code># Correct: preserves your activated venv and exported variables
+gpuq submit -- bash -c "cd ~/projects/myrun &amp;&amp; python train.py 2&gt;&amp;1 | tee run.log"
+
+# Always run attached jobs inside tmux so SSH disconnects do not kill them
+tmux new -s exp1
+# Detach: Ctrl-b d   |   Reattach: tmux attach -t exp1</code></pre>
+        </div>
+
+        <h3 id="env-workflows">Multi-GPU <code>torchrun</code> &amp; Jupyter via <code>gpuq shell</code> <a class="anchor-link" href="#env-workflows" aria-label="Link to Multi-GPU and Jupyter">#</a></h3>
+        <p><strong>Multi-GPU training:</strong> match <code>--nproc_per_node</code> to <code>-g</code>. All 4 H200 NVL cards communicate over NVLink <code>NV6</code>. Prefer <code>bfloat16</code> (BF16) on Hopper, and pick a reasonable DataLoader <code>num_workers</code> (e.g., 8) rather than consuming all 256 shared CPUs.</p>
+        <div class="code-wrap">
+          <pre><code>source ~/venvs/myenv/bin/activate
+gpuq submit -g 2 --name ddp-run -- torchrun --standalone --nproc_per_node=2 train.py</code></pre>
+        </div>
+        <p><strong>Jupyter Lab tunnel:</strong> start Jupyter inside an interactive <code>gpuq shell</code> (inside <code>tmux</code>), then forward the port from your laptop:</p>
+        <div class="code-wrap">
+          <pre><code># On wsserver1 (inside tmux)
+source ~/venvs/myenv/bin/activate
+gpuq shell
+jupyter lab --no-browser --port 8888
+
+# On your local machine (separate terminal)
+ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
+# Open http://localhost:8888 in your browser</code></pre>
+        </div>
+      </section>
+
+      <section id="notifications">
+        <h2>6. Email Notifications <a class="anchor-link" href="#notifications" aria-label="Link to Email Notifications">#</a></h2>
+        <p>Operational emails are delivered to the email address registered on your server account. To update that address, contact the server administrator.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Subject / Trigger</th>
+                <th>Meaning &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] job &lt;id&gt; started on GPU(s) &lt;n&gt;</code></td>
+                <td>Sent when a job starts after waiting at least 10 minutes in the queue. Informational.</td>
+              </tr>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] job &lt;id&gt;: 1 hour left</code></td>
+                <td>Sent 1 hour before the 48-hour limit (or before a <code>--devices</code> hold deadline). Save a checkpoint now.</td>
+              </tr>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] job &lt;id&gt; &lt;result&gt;</code></td>
+                <td>Sent only when submitted with <code>--notify</code>. <code>&lt;result&gt;</code> is <code>completed</code>, <code>failed</code>, <code>timed_out</code>, <code>killed</code>, or <code>lost</code>.</td>
+              </tr>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] job &lt;id&gt; cancelled</code></td>
+                <td>A <code>--detach --devices N</code> job waited for room on card <code>N</code>, but your hold on card <code>N</code> ended first. Resubmit without <code>--devices</code>.</td>
+              </tr>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] GPU used outside gpuq on &lt;host&gt;</code></td>
+                <td>Sent in report-only mode after 60 s of continuous GPU use outside <code>gpuq</code> (at most once per 6 h). Stop the process and run via <code>gpuq submit</code> or <code>gpuq shell</code>.</td>
+              </tr>
+              <tr>
+                <td><code>gpuq</code></td>
+                <td><code>[gpuq] stopped your GPU process on &lt;host&gt;</code></td>
+                <td>Sent when enforcement stops an outside GPU process with <code>SIGTERM</code> (at most once per hour). Re-run the workload through <code>gpuq submit</code> or <code>gpuq shell</code>.</td>
+              </tr>
+              <tr>
+                <td>Scratch</td>
+                <td><code>Imminent scratch removal: &lt;n&gt; file(s)</code> (nightly, 02:00 + jitter)</td>
+                <td>Lists up to 100 files reaching 180 days with no read and no change (~14 days left). Read, modify, or <code>touch</code> files you want to keep.</td>
+              </tr>
+              <tr>
+                <td>Scratch</td>
+                <td><code>Scratch cleanup: &lt;n&gt; file(s) removed</code></td>
+                <td>Summarizes files deleted on that night's cleanup run. Contact the server administrator if you need a manifest lookup.</td>
+              </tr>
+              <tr>
+                <td>Quota</td>
+                <td>Home disk quota warning (daily check at 08:00)</td>
+                <td>Sent when <code>~</code> exceeds the 90 GiB soft limit (throttled every 72 h normally, every 24 h when grace &lt; 24 h). Free space below 90 GiB.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>7. Troubleshooting <a class="anchor-link" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
+        <p>Start diagnosis with <code>gpuq status</code>, <code>gpuq history</code>, and (for queued jobs) <code>gpuq why &lt;id&gt;</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symptom / Error</th>
+                <th>Cause &amp; Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>job &lt;id&gt; queued: needs 1 card(s), 0 free</code></td>
+                <td>Normal queue wait. Run <code>gpuq why &lt;id&gt;</code> for your position, fair-share usage, and estimated/promised start time.</td>
+              </tr>
+              <tr>
+                <td>Exit code <code>75</code> (<code>at or above --max-share</code>)</td>
+                <td>Your current decayed fair-share usage meets or exceeds the <code>--max-share</code> threshold you passed. Wait for usage to decay or raise/omit <code>--max-share</code>.</td>
+              </tr>
+              <tr>
+                <td><code>--devices N: you have no job running on GPU N</code></td>
+                <td><code>--devices</code> only joins cards already held by your running job(s). Omit <code>--devices</code> and use <code>-g N</code> to request new card(s).</td>
+              </tr>
+              <tr>
+                <td><code>this host has 4 GPU(s); you asked for ...</code> or <code>the largest card here has 140 GB</code></td>
+                <td>Request at most 4 GPUs (<code>-g 1..4</code>) and VRAM within a single H200 card (~140 GiB).</td>
+              </tr>
+              <tr>
+                <td><code>gpuq shell needs a terminal</code></td>
+                <td>Run <code>gpuq shell</code> inside an interactive SSH terminal or <code>tmux</code>; use <code>gpuq submit</code> in scripts.</td>
+              </tr>
+              <tr>
+                <td><code>cannot reach gpuqd at /run/gpuq/gpuqd.sock</code></td>
+                <td>The queue daemon is restarting or unavailable. Wait a few seconds and retry; if persistent, contact the server administrator.</td>
+              </tr>
+              <tr>
+                <td>Job ended with <code>timed_out</code> (exit <code>143</code>)</td>
+                <td>Reached the 48-hour job runtime limit (<code>SIGTERM</code> → <code>SIGKILL</code> after 10 s). Save checkpoints and resubmit to resume.</td>
+              </tr>
+              <tr>
+                <td>Job ended with <code>killed</code></td>
+                <td>Ended by <code>gpuq kill</code>, <code>Ctrl-C</code>, a closed terminal/dropped SSH (without <code>tmux</code> or <code>--detach</code>), or host OOM killer.</td>
+              </tr>
+              <tr>
+                <td>Job ended with <code>failed</code></td>
+                <td>Your program returned a non-zero exit code. Inspect terminal output or <code>~/gpuq-logs/&lt;id&gt;.log</code> for tracebacks.</td>
+              </tr>
+              <tr>
+                <td>CUDA finds no GPU / <code>invalid device ordinal</code></td>
+                <td>Your script or <code>~/.bashrc</code> overwrote <code>CUDA_VISIBLE_DEVICES</code>, or indexed beyond <code>-g</code>. Always address allocated GPUs as <code>cuda:0</code>..<code>cuda:&lt;g-1&gt;</code>.</td>
+              </tr>
+              <tr>
+                <td><code>python: command not found</code> or <code>externally-managed-environment</code></td>
+                <td>Activate a venv in <code>~/venvs/</code> before <code>gpuq submit</code>, and use <code>bash -c</code> (never <code>bash -lc</code>) when wrapping shell expressions.</td>
+              </tr>
+              <tr>
+                <td><code>CUDA out of memory</code></td>
+                <td>Lower batch size, train in BF16, enable gradient checkpointing, verify no other job of yours shares the card (<code>gpuq status</code>), or set <code>XLA_PYTHON_CLIENT_PREALLOCATE=false</code> (JAX) / <code>TF_FORCE_GPU_ALLOW_GROWTH=true</code> (TensorFlow).</td>
+              </tr>
+              <tr>
+                <td><code>Disk quota exceeded</code> in <code>~</code></td>
+                <td>Run <code>quota -s</code> and <code>du -h --max-depth=1 ~ | sort -hr</code>. Run <code>pip cache purge</code> and move checkpoints/data to <code>/scratch/users/$USER/</code>.</td>
+              </tr>
+              <tr>
+                <td>File missing from <code>/scratch</code></td>
+                <td>Check the 180-day no-read AND no-change rule. Contact the server administrator to inspect the deletion manifest.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Contacting the server administrator:</strong> include your username, job ID, exact command and error message, the relevant line from <code>gpuq history</code>, and current <code>gpuq status</code> / <code>nvidia-smi</code> output.</p>
+      </section>
+
+      <footer class="site-footer">
+        Ruqola server documentation for Mjölnir (<code>wsserver1</code>) · Static HTML reference synced with Ruqola v2 policy.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js-enabled");
+
+      var themeBtn = document.getElementById("theme-toggle");
+      var saved = null;
+      try {
+        saved = localStorage.getItem("ruqola-docs-theme");
+      } catch (_err) {
+        saved = null;
+      }
+      if (saved === "light" || saved === "dark") {
+        root.setAttribute("data-theme", saved);
+      }
+
+      function currentTheme() {
+        var explicit = root.getAttribute("data-theme");
+        if (explicit === "light" || explicit === "dark") {
+          return explicit;
+        }
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+
+      function syncThemeLabel() {
+        if (!themeBtn) {
+          return;
+        }
+        themeBtn.textContent = currentTheme() === "dark" ? "Light" : "Dark";
+      }
+
+      syncThemeLabel();
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = currentTheme() === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("ruqola-docs-theme", next);
+          } catch (_err) {
+            /* ignore storage failure */
+          }
+          syncThemeLabel();
+        });
+      }
+
+      var blocks = document.querySelectorAll(".code-wrap pre");
+      blocks.forEach(function (pre) {
+        if (!navigator.clipboard) {
+          return;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", function () {
+          var text = pre.textContent || "";
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied";
+            window.setTimeout(function () {
+              btn.textContent = "Copy";
+            }, 1500);
+          });
+        });
+        pre.parentNode.appendChild(btn);
+      });
+
+      var filterInput = document.getElementById("nav-filter");
+      var navGroups = document.querySelectorAll("#nav-list > .nav-group");
+      if (filterInput) {
+        filterInput.addEventListener("input", function () {
+          var q = filterInput.value.trim().toLowerCase();
+          navGroups.forEach(function (group) {
+            var topLink = group.querySelector(".nav-link");
+            var subItems = group.querySelectorAll(".nav-sublist > li");
+            var topMatch = !q || (topLink && topLink.textContent.toLowerCase().indexOf(q) !== -1);
+            var anySub = false;
+            subItems.forEach(function (li) {
+              var match = topMatch || li.textContent.toLowerCase().indexOf(q) !== -1;
+              li.classList.toggle("nav-hidden", !match);
+              if (match) {
+                anySub = true;
+              }
+            });
+            group.classList.toggle("nav-hidden", !topMatch && !anySub);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
