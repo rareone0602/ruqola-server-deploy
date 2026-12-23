@@ -29,7 +29,13 @@ deploy/
 docs/
 ├── index.html            # Self-contained static GitHub Pages documentation for lab members
 ├── .nojekyll             # Serves docs/ directly on GitHub Pages without Jekyll
-└── day0-rebuild.md       # Clean Ubuntu 26.04 LTS Day-0 rebuild and commissioning runbook
+├── day0-rebuild.md       # Clean Ubuntu 26.04 LTS Day-0 rebuild and commissioning runbook
+└── handover.md           # Day-to-day operator administration and handover guide
+scripts/
+├── 01-host-prep.sh       # Pre-reboot OS packages, /home usrquota, /scratch mount, NVIDIA driver + holds
+├── 02-deploy-ruqola.sh   # Post-reboot release apply, quotas, and commissioning checks
+├── 03-test-gpuq.sh       # Non-root end-to-end live gpuq CLI verification suite
+└── 04-send-credentials.py# Dry-run-by-default provisional account credential mailer
 tests/                    # Unit, protocol, recovery, boundary, simulator, and docs HTML checks
 ```
 
@@ -94,3 +100,4 @@ Override the Python or Pyright binaries if needed via `RUQOLA_PYTHON` and `RUQOL
 
 - **Lab user site (`docs/index.html` + `docs/.nojekyll`):** Pure static, self-contained HTML5 + inline CSS documentation (zero external CDN links or JS frameworks) ready for GitHub Pages from the `/docs` directory. Verified automatically by `tests/test_docs_html.py`.
 - **Operator runbook (`docs/day0-rebuild.md`):** Step-by-step clean Ubuntu 26.04 LTS rebuild and commissioning checklist.
+- **Operator handover (`docs/handover.md`):** Routine administration, upgrade/rollback, pinned driver maintenance, and troubleshooting guide.

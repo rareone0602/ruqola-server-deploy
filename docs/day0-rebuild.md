@@ -29,9 +29,9 @@ Confirm `python3 --version` is Python 3.12+ (Ubuntu 26.04 ships Python 3.14) and
 
 ```bash
 sudo apt-get install -y \
-  linux-modules-nvidia-580-server-open-generic \
-  nvidia-headless-no-dkms-580-server-open \
-  nvidia-utils-580-server \
+  linux-modules-nvidia-620-server-open-generic \
+  nvidia-headless-no-dkms-620-server-open \
+  nvidia-utils-620-server \
   nvidia-modprobe
 sudo reboot
 ```
@@ -86,7 +86,7 @@ Ensure the stock Debian/Ubuntu `warnquota` cron job is disabled (`/etc/default/q
 
 ## 4. Deploy Ruqola (3-Step Commissioning)
 
-Run these three steps from a verified checkout of the `ruqola` v2 repository.
+Run these three steps from a verified checkout of the `ruqola` v2 repository (or use the helper scripts in `scripts/01-host-prep.sh`, `scripts/02-deploy-ruqola.sh`, `scripts/03-test-gpuq.sh`, and `scripts/04-send-credentials.py`).
 
 ### Step 1 — Apply Release and System Configuration
 
@@ -110,7 +110,7 @@ sudo vim /etc/ruqola/smtp.toml
 
 Required invariants:
 - Ownership `root:root` and permissions `0600` (Ruqola refuses looser permissions).
-- Fill in `host`, `port` (`587`, STARTTLS), `username`, rotated app `password`, `from_addr`, and `admin_email`.
+- Fill in `host`, `port` (`587`, STARTTLS), `username`, rotated app `password`, `from_addr`, and `admin_email` (comma-separated string or TOML array for multiple admins).
 - Without `/etc/ruqola/smtp.toml`, mail is cleanly disabled and `ruqola-scratch-cleanup` degrades safely to warn-only without deleting files. On the first live cleanup pass (or after a >7-day warning gap), cleanup also runs warn-only (warning on >180-day files too) and records `last_warn_ok_ts` so deletion begins on the next nightly pass.
 
 ### Step 3 — Run Commissioning Checks

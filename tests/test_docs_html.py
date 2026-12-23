@@ -14,6 +14,7 @@ DOCS_DIR = REPO_ROOT / "docs"
 INDEX_HTML = DOCS_DIR / "index.html"
 NOJEKYLL = DOCS_DIR / ".nojekyll"
 DAY0_MD = DOCS_DIR / "day0-rebuild.md"
+HANDOVER_MD = DOCS_DIR / "handover.md"
 README_MD = REPO_ROOT / "README.md"
 
 _VOID_TAGS = frozenset(
@@ -149,7 +150,7 @@ def test_docs_pages_files_exist_and_parse_cleanly() -> None:
     assert NOJEKYLL.is_file(), "docs/.nojekyll is missing"
     assert NOJEKYLL.stat().st_size == 0, "docs/.nojekyll should be empty"
     docs_entries = sorted(p.relative_to(DOCS_DIR).as_posix() for p in DOCS_DIR.rglob("*") if p.is_file())
-    assert docs_entries == [".nojekyll", "day0-rebuild.md", "index.html"], (
+    assert docs_entries == [".nojekyll", "day0-rebuild.md", "handover.md", "index.html"], (
         f"Unexpected files inside published docs/ root: {docs_entries}"
     )
 
@@ -411,7 +412,7 @@ def test_docs_contain_no_retired_interfaces_or_personal_addresses() -> None:
     visible_text = " ".join(inspector.text_parts)
     assert not re.search(r"\bgq\b", visible_text), "Retired `gq` alias found in docs/index.html"
 
-    for doc_path in (DAY0_MD, README_MD):
+    for doc_path in (DAY0_MD, HANDOVER_MD, README_MD):
         assert doc_path.is_file(), f"Missing documentation file: {doc_path}"
         content_lower = doc_path.read_text(encoding="utf-8").lower()
         for forbidden in (
