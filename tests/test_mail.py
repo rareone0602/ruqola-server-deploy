@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import logging
 import os
 import smtplib
 import time
 from email.message import EmailMessage
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -71,8 +73,14 @@ def test_load_mail_config_missing_and_permission_enforcement(tmp_path: Path) -> 
 
 
 class _FakeSMTP:
-    def __init__(self, *, fail_login: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        fail_login: bool = False,
+        refused: dict[str, tuple[int, bytes]] | None = None,
+    ) -> None:
         self.fail_login = fail_login
+        self._refused = refused or {}
         self.starttls_called = False
         self.logged_in: tuple[str, str] | None = None
         self.sent: list[EmailMessage] = []
@@ -92,8 +100,9 @@ class _FakeSMTP:
             raise smtplib.SMTPAuthenticationError(535, b"bad password secret-token-123")
         self.logged_in = (user, password)
 
-    def send_message(self, msg: EmailMessage) -> None:
+    def send_message(self, msg: EmailMessage) -> dict[str, tuple[int, bytes]]:
         self.sent.append(msg)
+        return dict(self._refused)
 
 
 def test_mailer_sends_starttls_and_never_leaks_password_on_error() -> None:
@@ -112,6 +121,10 @@ def test_mailer_sends_starttls_and_never_leaks_password_on_error() -> None:
     assert fake.logged_in == ("bot@example.com", "secret-token-123")
     assert len(fake.sent) == 1
     assert fake.sent[0]["To"] == "alice@example.com"
+    assert fake.sent[0]["Date"] is not None
+    assert parsedate_to_datetime(fake.sent[0]["Date"]).tzinfo is not None
+    msg_id = fake.sent[0]["Message-ID"]
+    assert msg_id is not None and msg_id.startswith("<") and msg_id.endswith("@example.com>")
 
     failing = _FakeSMTP(fail_login=True)
     bad_mailer = Mailer(cfg, smtp_factory=lambda _h, _p, _t: failing)
@@ -174,3 +187,101 @@ def test_async_mailer_activates_when_config_installed_after_startup(tmp_path: Pa
         os.chmod(cfg_path, bad_mode)
         with pytest.raises(MailError, match="0600"):
             load_mail_config(cfg_path, check_permissions=True, expected_uid=os.getuid())
+
+
+def test_admin_email_supports_comma_separated_and_list_recipients(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "smtp.toml"
+    cfg_path.write_text(
+        'host = "smtp.example.com"\n'
+        "port = 587\n"
+        'username = "bot@example.com"\n'
+        'password = "secret"\n'
+        'admin_email = "admin1@example.com,admin2@example.com, admin1@example.com"\n',
+        encoding="utf-8",
+    )
+    cfg_path.chmod(0o600)
+    cfg = load_mail_config(cfg_path, check_permissions=True, expected_uid=os.getuid())
+    assert cfg is not None
+    assert cfg.admin_email == "admin1@example.com, admin2@example.com"
+
+    fake = _FakeSMTP()
+    mailer = Mailer(cfg, smtp_factory=lambda _h, _p, _t: fake)
+    mailer.send_address(cfg.admin_email, "Alert", "Body")
+    assert len(fake.sent) == 1
+    assert fake.sent[0]["To"] == "admin1@example.com, admin2@example.com"
+
+    # TOML array form is also accepted and normalized identically.
+    cfg_path.write_text(
+        'host = "smtp.example.com"\n'
+        "port = 587\n"
+        'username = "bot@example.com"\n'
+        'password = "secret"\n'
+        'admin_email = ["admin1@example.com", "admin2@example.com"]\n',
+        encoding="utf-8",
+    )
+    cfg_list = load_mail_config(cfg_path, check_permissions=True, expected_uid=os.getuid())
+    assert cfg_list is not None
+    assert cfg_list.admin_email == "admin1@example.com, admin2@example.com"
+
+    # Invalid entries, trailing commas, and empty lists must be rejected.
+    for bad_line in (
+        'admin_email = "admin1@example.com,"',
+        'admin_email = "admin1@example.com, not-an-email"',
+        "admin_email = []",
+    ):
+        cfg_path.write_text(
+            'host = "smtp.example.com"\n'
+            "port = 587\n"
+            'username = "bot@example.com"\n'
+            'password = "secret"\n'
+            f"{bad_line}\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(MailError, match="invalid admin_email"):
+            load_mail_config(cfg_path, check_permissions=True, expected_uid=os.getuid())
+
+    # Partial SMTP refusal surfaces as MailError.
+    refusing_fake = _FakeSMTP(refused={"admin2@example.com": (550, b"user unknown")})
+    refusing_mailer = Mailer(cfg, smtp_factory=lambda _h, _p, _t: refusing_fake)
+    with pytest.raises(MailError, match="refused for 1 recipient"):
+        refusing_mailer.send_address(cfg.admin_email, "Alert", "Body")
+
+
+def test_async_mailer_worker_survives_unexpected_exception(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    cfg_path = tmp_path / "smtp.toml"
+    cfg_path.write_text(
+        'host = "smtp.example.com"\n'
+        "port = 587\n"
+        'username = "bot@example.com"\n'
+        'password = "secret"\n',
+        encoding="utf-8",
+    )
+    cfg_path.chmod(0o600)
+    fake = _FakeSMTP()
+    calls = 0
+
+    def flaky_factory(_h: str, _p: int, _t: float) -> _FakeSMTP:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise RuntimeError("secret-token-should-not-log")
+        return fake
+
+    async_mailer = AsyncMailer(
+        cfg_path,
+        check_permissions=True,
+        expected_uid=os.getuid(),
+        smtp_factory=flaky_factory,
+    )
+    with caplog.at_level(logging.WARNING, logger="ruqola.mail"):
+        async_mailer.send_address("alice@example.com", "First", "boom")
+        async_mailer.send_address("alice@example.com", "Second", "ok")
+        deadline = time.monotonic() + 2.0
+        while len(fake.sent) < 1 and time.monotonic() < deadline:
+            time.sleep(0.02)
+    assert len(fake.sent) == 1
+    assert fake.sent[0]["Subject"] == "Second"
+    assert "RuntimeError" in caplog.text
+    assert "secret-token-should-not-log" not in caplog.text

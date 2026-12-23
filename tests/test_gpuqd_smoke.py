@@ -57,3 +57,31 @@ def test_missing_telemetry_and_empty_selections_are_not_passes(host, monkeypatch
     assert smoke.main(["--user", "x", "--only", "typo"]) == 2
     monkeypatch.setattr(smoke, "read_procs", lambda _: None)
     assert smoke.main(["--user", "x"]) == 2
+
+
+def test_warns_when_gpuqd_is_active(monkeypatch, capsys):
+    calls = []
+
+    def missing(req, *_args, **kwargs):
+        calls.append((req, kwargs.get("timeout")))
+        raise FileNotFoundError("no sock")
+
+    monkeypatch.setattr(smoke.protocol, "call", missing)
+    smoke._warn_if_gpuqd_active()
+    assert capsys.readouterr().err == ""
+    assert calls == [({"op": "config"}, 2.0)]
+
+    calls.clear()
+
+    def active(req, *_args, **kwargs):
+        calls.append((req, kwargs.get("timeout")))
+        return {"ok": True, "host": "ruqola"}
+
+    monkeypatch.setattr(smoke.protocol, "call", active)
+    smoke._warn_if_gpuqd_active()
+    err = capsys.readouterr().err
+    assert calls == [({"op": "config"}, 2.0)]
+    assert all(req.get("op") != "status" for req, _ in calls)
+    assert len(err.splitlines()) == 1
+    assert "warning: gpuqd is active" in err
+    assert "pause gpuqd dispatch while running" in err

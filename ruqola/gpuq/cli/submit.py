@@ -41,8 +41,7 @@ class Waiter:
 
     def wait(self) -> int:
         """Install signal handlers and process job events until completion."""
-        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-            signal.signal(sig, self._forward)
+        self._set_forward_signals(True)
         if self.mode == "shell":
             signal.signal(signal.SIGWINCH, self._winch)
         while True:
@@ -131,8 +130,18 @@ class Waiter:
             return None, None
         return reply, sock
 
+    def _set_forward_signals(self, forward: bool) -> None:
+        if forward:
+            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                signal.signal(sig, self._forward)
+            return
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        signal.signal(signal.SIGHUP, signal.SIG_DFL)
+
     def _come_back(self) -> dict[str, Any] | None:
         """Reconnect to gpuqd after a restart and reattach to the running job."""
+        self._set_forward_signals(False)
         say("lost contact with gpuqd; reconnecting ...")
         with contextlib.suppress(OSError):
             self.sock.close()
@@ -146,6 +155,7 @@ class Waiter:
                 sock.close()
                 die(f"gpuqd no longer knows job {self.job}: {reply.get('error')}")
             self.sock = sock
+            self._set_forward_signals(True)
             state = str(reply["state"])
             say(f"reconnected; job {self.job} is {state}.")
             if state == "ended":

@@ -15,8 +15,9 @@ import tomllib
 from collections.abc import Callable
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from ruqola.policy import PATHS
 
@@ -99,6 +100,27 @@ def full_name_for_user(username: str) -> str:
         return username
 
 
+def _parse_recipients(raw: object, *, allow_list: bool = False) -> tuple[str, ...] | None:
+    """Parse one or more comma-separated (or TOML list) recipient email addresses."""
+    items: list[str] = []
+    if isinstance(raw, str):
+        items = raw.split(",")
+    elif allow_list and isinstance(raw, list):
+        for entry in cast(list[object], raw):
+            if not isinstance(entry, str):
+                return None
+            items.append(entry)
+    else:
+        return None
+    addrs: list[str] = []
+    for item in items:
+        clean = item.strip()
+        if not clean or "\r" in clean or "\n" in clean or not _EMAIL_RE.fullmatch(clean):
+            return None
+        addrs.append(clean)
+    return tuple(dict.fromkeys(addrs)) if addrs else None
+
+
 def _parse_mail_toml(raw: dict[str, object], path: Path) -> MailConfig | None:
     if not raw.get("enabled", True):
         return None
@@ -113,18 +135,17 @@ def _parse_mail_toml(raw: dict[str, object], path: Path) -> MailConfig | None:
     if type(port) is not int or not (1 <= port <= 65535):
         raise MailError(f"Invalid mail config {str(path)!r}: invalid port")
     from_addr = raw.get("from_addr", username)
-    admin_email = raw.get("admin_email", from_addr)
-    for label, addr in (("from_addr", from_addr), ("admin_email", admin_email)):
-        if not isinstance(addr, str) or not _EMAIL_RE.fullmatch(addr.strip()):
-            raise MailError(f"Invalid mail config {str(path)!r}: invalid {label}")
+    if not isinstance(from_addr, str) or not _EMAIL_RE.fullmatch(from_addr.strip()):
+        raise MailError(f"Invalid mail config {str(path)!r}: invalid from_addr")
+    admin_addrs = _parse_recipients(raw.get("admin_email", from_addr), allow_list=True)
+    if not admin_addrs:
+        raise MailError(f"Invalid mail config {str(path)!r}: invalid admin_email")
     timeout_s = raw.get("timeout_s", 30.0)
     if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)) or timeout_s <= 0:
         raise MailError(f"Invalid mail config {str(path)!r}: invalid timeout_s")
-    assert isinstance(from_addr, str)
-    assert isinstance(admin_email, str)
     return MailConfig(
         host.strip(), port, username.strip(), password,
-        from_addr.strip(), admin_email.strip(), float(timeout_s),
+        from_addr.strip(), ", ".join(admin_addrs), float(timeout_s),
     )
 
 
@@ -176,13 +197,15 @@ def _deliver_smtp(
     cfg: MailConfig, to: str, subject: str, body: str,
     *, content_type: str = "text/plain", smtp_factory: SMTPFactory | None = None,
 ) -> None:
-    clean_to = to.strip()
-    if "\r" in clean_to or "\n" in clean_to or not _EMAIL_RE.fullmatch(clean_to):
+    recipients = _parse_recipients(to)
+    if not recipients:
         raise MailError(f"Refused recipient {to!r}: invalid email address")
     if "\r" in subject or "\n" in subject:
         raise MailError("Refused header 'Subject': contains newline")
     msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = cfg.from_addr, clean_to, subject
+    msg["From"], msg["To"], msg["Subject"] = cfg.from_addr, ", ".join(recipients), subject
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=cfg.from_addr.partition("@")[2] or None)
     subtype = "html" if "html" in content_type.lower() else "plain"
     msg.set_content(body, subtype=subtype, charset="utf-8")
     factory: SMTPFactory = smtp_factory or _default_smtp
@@ -190,9 +213,11 @@ def _deliver_smtp(
         with factory(cfg.host, cfg.port, cfg.timeout_s) as client:
             client.starttls(context=ssl.create_default_context())
             client.login(cfg.username, cfg.password)
-            client.send_message(msg)
+            refused = client.send_message(msg)
     except (smtplib.SMTPException, ssl.SSLError, OSError) as exc:
         raise MailError(f"SMTP delivery failed: {type(exc).__name__}") from None
+    if refused:
+        raise MailError(f"SMTP delivery refused for {len(refused)} recipient(s)")
 
 
 class Mailer:
@@ -335,3 +360,5 @@ class AsyncMailer:
                 _deliver_smtp(cfg, to, subject, body, smtp_factory=self._smtp_factory)
             except MailError as exc:
                 LOGGER.warning("%s", exc)
+            except Exception as exc:  # noqa: BLE001
+                LOGGER.warning("Unexpected mail worker error: %s", type(exc).__name__)

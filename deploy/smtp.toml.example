@@ -7,5 +7,6 @@ port = 587
 username = "your-relay-account@example.com"
 password = "replace-with-rotated-app-password"
 from_addr = "your-relay-account@example.com"
+# Comma-separated addresses (or a TOML array) for multiple admin recipients.
 admin_email = "admin@example.com"
 timeout_s = 30.0

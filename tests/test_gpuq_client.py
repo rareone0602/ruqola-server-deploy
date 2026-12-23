@@ -515,6 +515,56 @@ def test_an_attached_client_rides_through_a_gpuqd_restart(host):
     assert host.world.ledger()[0]["exit_code"] == 4
 
 
+def test_ctrl_c_interrupts_reconnect_loop_immediately(host):
+    p = gpuq_bg(host, "submit", "--", "sleep", "30")
+    try:
+        until(lambda: host.runner.procs)
+        host.stop()
+        assert p.stderr is not None
+        lines = []
+        while True:
+            line = p.stderr.readline()
+            assert line, lines
+            lines.append(line)
+            if "reconnecting" in line:
+                break
+        t0 = time.monotonic()
+        p.send_signal(signal.SIGINT)
+        rc = p.wait(timeout=5)
+        assert rc == 130, "".join(lines)
+        assert time.monotonic() - t0 < 5.0
+    finally:
+        if p.stdout is not None:
+            p.stdout.close()
+        if p.stderr is not None:
+            p.stderr.close()
+
+
+def test_broken_pipe_exits_cleanly_without_traceback(host):
+    read_fd, write_fd = os.pipe()
+    os.close(read_fd)
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; from ruqola.gpuq.cli.main import main; sys.exit(main())",
+                "status",
+            ],
+            env=host.env,
+            cwd=host.tmp,
+            stdout=write_fd,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    finally:
+        os.close(write_fd)
+    assert proc.returncode == 141, proc.stderr
+    assert proc.stderr == ""
+
+
 def test_a_command_waits_out_a_short_gpuqd_restart(host):
     host.stop()
     p = gpuq_bg(host, "status")

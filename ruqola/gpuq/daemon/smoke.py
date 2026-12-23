@@ -15,6 +15,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+from ruqola.gpuq.daemon import protocol
 from ruqola.gpuq.daemon.confine import PROBE, parse_probe
 from ruqola.gpuq.daemon.devices import device_minors
 from ruqola.gpuq.daemon.jobs import exit_of
@@ -159,6 +160,19 @@ def check(
                 os.close(slave)
 
 
+def _warn_if_gpuqd_active() -> None:
+    try:
+        protocol.call({"op": "config"}, timeout=2.0)
+    except (OSError, ValueError, protocol.Closed):
+        return
+    print(
+        "warning: gpuqd is active; smoke units in gpuq.slice will briefly pause "
+        "gpuqd dispatch while running",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint for root-only two-GPU smoke verification."""
     ap = argparse.ArgumentParser(description=__doc__)
@@ -196,6 +210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     table = device_minors()
     if not table or set(table) != {c.uuid for c in info.values()}:
         return 2
+    _warn_if_gpuqd_active()
     uuids = [info[c].uuid for c in cards]
     owner = identity(pwd.getpwnam(args.user).pw_uid)
     with tempfile.TemporaryDirectory() as tmp, closing(Store(tmp)) as store:

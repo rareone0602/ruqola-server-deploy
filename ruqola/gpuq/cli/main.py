@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 from collections.abc import Callable
 
@@ -211,10 +212,16 @@ def main(argv: list[str] | None = None) -> int:
         ap.print_help(sys.stderr)
         return 2
     try:
-        return HANDLERS[action](args)
+        rc = HANDLERS[action](args)
+        sys.stdout.flush()
+        return rc
     except ClientError as err:
         print(f"gpuq: {err}", file=sys.stderr)
         return err.code
+    except BrokenPipeError:
+        with contextlib.suppress(OSError):
+            sys.stdout.close()
+        return 141
     except KeyboardInterrupt:
         return 130
 
