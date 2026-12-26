@@ -32,7 +32,7 @@ def render_scratch_readme() -> str:
         "  df -h /scratch\n"
         "  du -sh /scratch/users/$USER\n"
         f"  find /scratch/users/$USER -type f -atime +{SCRATCH.days_to_notify} -ctime +{SCRATCH.days_to_notify}\n"
-        "  quota -s   # home directory quota\n"
+        "  quota -ls  # home directory quota\n"
         "\n"
         "DIRECTORY STRUCTURE\n"
         "-------------------\n"

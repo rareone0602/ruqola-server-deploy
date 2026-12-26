@@ -35,6 +35,8 @@ def test_scratch_readme_matches_policy_and_omits_retired_tools() -> None:
     assert f"{SCRATCH.days_to_keep} days" in text
     assert f"{SCRATCH.days_to_notify} days" in text
     assert "/scratch/datasets/" in text
+    assert "quota -ls" in text
+    assert "quota -s" not in text
     assert "scratch-status" not in text
     assert "Generated:" not in text
 

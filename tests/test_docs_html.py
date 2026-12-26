@@ -349,6 +349,7 @@ def test_docs_html_matches_ruqola_policy_constants() -> None:
         "HF_XET_CACHE",
         "TORCH_HOME",
         "PIP_CACHE_DIR",
+        "quota -ls",
     ]
     for token in required_tokens:
         assert token in text, f"Policy token missing from docs/index.html: {token!r}"
@@ -407,7 +408,10 @@ def test_docs_contain_no_retired_interfaces_or_personal_addresses() -> None:
     for forbidden in retired_patterns:
         assert forbidden not in html_lower, f"Forbidden text in docs/index.html: {forbidden!r}"
 
-    # Also verify no standalone legacy `gq` command alias appears in visible text.
+    # Also verify no standalone legacy `gq` alias or non-local `quota -s` appears.
+    assert not re.search(r"\bquota -s\b", html_raw), (
+        "Non-local `quota -s` found in docs/index.html; use `quota -ls`"
+    )
     _, inspector = _parse_index()
     visible_text = " ".join(inspector.text_parts)
     assert not re.search(r"\bgq\b", visible_text), "Retired `gq` alias found in docs/index.html"

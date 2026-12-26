@@ -1528,7 +1528,7 @@
               </tr>
               <tr>
                 <td><strong>Home Directory (<code>~</code>)</strong></td>
-                <td><strong>90 GiB</strong> (<code>90G</code>) soft / <strong>100 GiB</strong> (<code>100G</code>) hard quota. Check with <code>quota -s</code>.</td>
+                <td><strong>90 GiB</strong> (<code>90G</code>) soft / <strong>100 GiB</strong> (<code>100G</code>) hard quota. Check with <code>quota -ls</code>.</td>
               </tr>
               <tr>
                 <td><strong>Scratch (<code>/scratch</code>)</strong></td>
@@ -2723,7 +2723,7 @@ ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</co
 
         <h3 id="quota-limits">Limits &amp; Daily Check <a class="anchor-link" href="#quota-limits" aria-label="Link to Quota Limits">#</a></h3>
         <ul>
-          <li><strong>Soft limit:</strong> <strong>90 GiB</strong> (<code>90G</code>). Once exceeded, writes succeed temporarily during the grace period shown by <code>quota -s</code>; when grace expires, writes fail until usage drops below 90 GiB.</li>
+          <li><strong>Soft limit:</strong> <strong>90 GiB</strong> (<code>90G</code>). Once exceeded, writes succeed temporarily during the grace period shown by <code>quota -ls</code>; when grace expires, writes fail until usage drops below 90 GiB.</li>
           <li><strong>Hard limit:</strong> <strong>100 GiB</strong> (<code>100G</code>). Writes fail immediately at 100 GiB. File count (inodes) is not capped.</li>
           <li><strong>Daily reminder check:</strong> Runs daily at <strong>08:00</strong> (+ up to 15 min jitter). Reminder emails are throttled to once every <strong>72 hours</strong> normally, and once every <strong>20 hours</strong> when remaining grace is under 24 hours.</li>
         </ul>
@@ -2744,7 +2744,7 @@ ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</co
               <input type="range" id="viz-stor-range" min="0" max="100" step="1" value="92" autocomplete="off" aria-valuetext="92 GiB, soft limit reached" hidden>
             </div>
             <dl class="viz-stor-facts">
-              <div><dt>Writes</dt><dd id="viz-stor-writes">Succeed until the grace period shown by quota -s expires, then fail</dd></div>
+              <div><dt>Writes</dt><dd id="viz-stor-writes">Succeed until the grace period shown by quota -ls expires, then fail</dd></div>
               <div><dt>Reminder emails</dt><dd id="viz-stor-mail">Checked daily at 08:00; sent every 72 h, or every 20 h once grace is under 24 h</dd></div>
               <div><dt>Room left</dt><dd id="viz-stor-room">8 GiB to the hard limit. Get below 90 GiB to end the grace period</dd></div>
             </dl>
@@ -2843,7 +2843,7 @@ ln -s /scratch/datasets/&lt;dataset&gt; /scratch/users/$USER/my_project/data</co
         <h3 id="quota-commands">Checking &amp; Freeing Space <a class="anchor-link" href="#quota-commands" aria-label="Link to Freeing Space">#</a></h3>
         <div class="code-wrap">
           <pre><code># Show current usage, soft/hard limits, and grace period
-quota -s
+quota -ls
 
 # Find the largest top-level directories in your home
 du -h --max-depth=1 ~ | sort -hr | head -20
@@ -3309,7 +3309,7 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
             </g>
             <g class="lane lane-disk">
               <rect class="box" x="28" y="366" width="811" height="68" rx="6"/><rect class="stripe" x="36" y="375" width="3" height="50" rx="1.5"/><text class="t-lane" x="47" y="390">Disk &amp; Scratch</text><text class="t-note" x="47" y="406">Home is full, or</text><text class="t-note" x="47" y="420">a file is gone</text>
-              <rect class="cell" x="158" y="374" width="332.5" height="52" rx="5"/><text class="t-err" x="168" y="390">Disk quota exceeded</text><text class="t-note" x="480.5" y="390" text-anchor="end">in ~</text><text class="t-note" x="168" y="405">Check <tspan class="c">quota -s</tspan>, then run <tspan class="c">pip cache purge</tspan> and</text><text class="t-note" x="168" y="419">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
+              <rect class="cell" x="158" y="374" width="332.5" height="52" rx="5"/><text class="t-err" x="168" y="390">Disk quota exceeded</text><text class="t-note" x="480.5" y="390" text-anchor="end">in ~</text><text class="t-note" x="168" y="405">Check <tspan class="c">quota -ls</tspan>, then run <tspan class="c">pip cache purge</tspan> and</text><text class="t-note" x="168" y="419">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
               <rect class="cell" x="498.5" y="374" width="332.5" height="52" rx="5"/><text class="t-strong" x="508.5" y="390">File missing from /scratch</text><text class="t-note" x="508.5" y="405">Deleted once <tspan class="c">atime</tspan> and <tspan class="c">ctime</tspan> both pass 180 days.</text><text class="t-note" x="508.5" y="419">The admin can check the deletion manifest</text>
             </g>
           </svg>
@@ -3342,7 +3342,7 @@ ssh -N -L 8888:localhost:8888 &lt;username&gt;@&lt;server&gt;
             <svg class="lane lane-disk" viewBox="0 0 336 163" aria-hidden="true">
               <path class="conn" d="M9 -1V22H16"/><path class="tip" d="M22 22l-7 -3.5v7z"/>
               <rect class="box" x="22" y="1" width="313" height="161" rx="6"/><rect class="stripe" x="30" y="9" width="3" height="28" rx="1.5"/><text class="t-lane" x="40" y="20">Disk &amp; Scratch</text><text class="t-note" x="40" y="35">Home is full, or a file is gone</text>
-              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">Disk quota exceeded</text><text class="t-note" x="317" y="60" text-anchor="end">in ~</text><text class="t-note" x="40" y="75">Check <tspan class="c">quota -s</tspan>, run <tspan class="c">pip cache purge</tspan>,</text><text class="t-note" x="40" y="89">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
+              <rect class="cell" x="30" y="44" width="297" height="52" rx="5"/><text class="t-err" x="40" y="60">Disk quota exceeded</text><text class="t-note" x="317" y="60" text-anchor="end">in ~</text><text class="t-note" x="40" y="75">Check <tspan class="c">quota -ls</tspan>, run <tspan class="c">pip cache purge</tspan>,</text><text class="t-note" x="40" y="89">move data to <tspan class="c">/scratch/users/$USER/</tspan></text>
               <rect class="cell" x="30" y="102" width="297" height="52" rx="5"/><text class="t-strong" x="40" y="118">File missing from /scratch</text><text class="t-note" x="40" y="133"><tspan class="c">atime</tspan> and <tspan class="c">ctime</tspan> both passed 180 days.</text><text class="t-note" x="40" y="147">Admin can check the deletion manifest</text>
             </svg>
           </div>
@@ -3439,7 +3439,7 @@ gpuq submit -- python train.py</code></pre></div>
             <div>
               <p class="card-head">First commands</p>
               <div class="code-wrap"><pre><code><span class="cm"># Home usage, limits and grace period</span>
-quota -s
+quota -ls
 <span class="cm"># Largest directories in home first</span>
 du -h --max-depth=1 ~ | sort -hr
 <span class="cm"># Clear the pip download cache</span>
@@ -3516,7 +3516,7 @@ pip cache purge</code></pre></div>
               </tr>
               <tr>
                 <td><code>Disk quota exceeded</code> in <code>~</code></td>
-                <td>Run <code>quota -s</code> and <code>du -h --max-depth=1 ~ | sort -hr</code>. Run <code>pip cache purge</code> and move checkpoints/data to <code>/scratch/users/$USER/</code>.</td>
+                <td>Run <code>quota -ls</code> and <code>du -h --max-depth=1 ~ | sort -hr</code>. Run <code>pip cache purge</code> and move checkpoints/data to <code>/scratch/users/$USER/</code>.</td>
               </tr>
               <tr>
                 <td>File missing from <code>/scratch</code></td>
@@ -3803,7 +3803,7 @@ pip cache purge</code></pre></div>
       gpu3: ["GPU 3", gpu],
       nvlink: ["NVLink", "NV6 between every pair of the 4 cards; verify live with nvidia-smi topo -m"],
       host: ["Host", "CPUs and RAM are shared by all users; each job's systemd unit sees only its assigned NVIDIA device nodes"],
-      home: ["Home", "Above 90 GiB, writes last only for the grace period; at 100 GiB they fail immediately. Check with quota -s"],
+      home: ["Home", "Above 90 GiB, writes last only for the grace period; at 100 GiB they fail immediately. Check with quota -ls"],
       scratch: ["Scratch", "Files with 180 days of no read AND no change are deleted; warning email at 166 days. Not backed up"],
       datasets: ["Datasets", "Shared lab datasets and model weights, permanently exempt from cleanup; scratch-users group can write"]
     };
@@ -3913,7 +3913,7 @@ pip cache purge</code></pre></div>
     var reminders = "Checked daily at 08:00; sent every 72 h, or every 20 h once grace is under 24 h";
     var states = {
       normal: ["Normal", "Succeed", "None"],
-      grace: ["Soft limit reached", "Succeed until the grace period shown by quota -s expires, then fail", reminders],
+      grace: ["Soft limit reached", "Succeed until the grace period shown by quota -ls expires, then fail", reminders],
       hard: ["Hard limit reached", "Fail immediately, even with grace left. File count (inodes) is not capped", reminders]
     };
 
