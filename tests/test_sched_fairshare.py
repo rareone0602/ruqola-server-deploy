@@ -4,6 +4,8 @@ The unit is card-hours HELD: a card someone owns is a card nobody else can use,
 however many of the owner's jobs are stacked on it. Old usage fades with a
 half-life, so yesterday's heavy week does not follow you forever.
 """
+from __future__ import annotations
+
 import math
 
 import pytest
@@ -76,3 +78,11 @@ def test_backward_clock_step_clamps_duration_and_decay():
     # Running job whose start_t is ahead of now due to NTP step backwards accrues zero, never negative.
     rev = held_intervals([run("b", [0], 10, None)], now=8 * HOUR)
     assert decayed_usage(rev, now=8 * HOUR, half_life_h=168.0)["b"] == 0.0
+
+
+@pytest.mark.parametrize("bad", [0.0, -1.0, math.nan])
+def test_non_positive_or_nan_half_life_is_rejected(bad: float) -> None:
+    with pytest.raises(ValueError, match="half_life_h must be positive"):
+        decayed_usage([], now=0.0, half_life_h=bad)
+    with pytest.raises(ValueError, match="half_life_h must be positive"):
+        UsageMeter(now=0.0, half_life_h=bad)

@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from ruqola.gpuq.scheduler.book import CardBook
+from ruqola.gpuq.scheduler.book import CardBook, valid_request
 from ruqola.gpuq.scheduler.model import HOUR, Job, Plan, Running, Start
 from ruqola.policy import GPUQ
 
 FIFO_H = GPUQ.fifo_promotion_hours
+
+
+def can_fit(cards: Mapping[int, float], job: Job) -> bool:
+    """Return whether the host's static card capacities can ever satisfy job."""
+    if not valid_request(job):
+        return False
+    pool = [cards[c] for c in set(job.join) if c in cards] if job.join else list(cards.values())
+    need = 0.0 if job.mem_gb is None else job.mem_gb
+    return sum(gb >= need for gb in pool) >= job.gpus
 
 
 def plan(
@@ -24,7 +33,12 @@ def plan(
     active = {r.job.user for r in running}
     oldest: dict[str, tuple[float, str]] = {}
     for j in queue:
-        if j.user not in active and now - j.submit_t >= FIFO_H * HOUR:
+        if (
+            j.user not in active
+            and not j.join
+            and can_fit(cards, j)
+            and now - j.submit_t >= FIFO_H * HOUR
+        ):
             arrival = (j.submit_t, j.id)
             oldest[j.user] = min(arrival, oldest.get(j.user, arrival))
 
@@ -40,7 +54,7 @@ def plan(
     book = CardBook(cards, running, now, free_gb)
     out = Plan()
     for job in sorted(queue, key=priority):
-        if sum(gb >= (job.mem_gb or 0.0) for gb in cards.values()) < job.gpus:
+        if not can_fit(cards, job):
             out.waiting[job.id] = "impossible"
         elif picked := book.choose(job, now):
             book.add(job, picked, now)

@@ -6,6 +6,11 @@ of their jobs run on it and may stack more of their OWN jobs there if VRAM
 allows. Nobody else may use it.
 """
 
+from __future__ import annotations
+
+import math
+
+from ruqola.gpuq.scheduler.book import CardBook
 from ruqola.gpuq.scheduler.model import HOUR, MAX_RUNTIME_H, Job, Running
 from ruqola.gpuq.scheduler.planner import plan
 
@@ -242,3 +247,76 @@ def test_whole_card_means_no_other_jobs_even_with_full_measured_vram():
 def test_an_incomplete_free_map_never_falls_back_to_capacity():
     p = plan(0, CARDS2, [], [job("big", "u", gpus=2)], {}, free_gb={1: 140.})
     assert not p.starts and not p.reservations
+
+
+def test_zero_limit_job_never_steals_another_users_busy_card():
+    busy = [running("r", "v", [0], ends_h=10)]
+    zero = Job("z", "u", gpus=1, mem_gb=100.0, limit_h=0.0, submit_t=0.0)
+    p = plan(0, {0: 140.0}, busy, [zero], {})
+    assert starts(p) == {}
+    assert resv(p) == {"z": (10.0, (0,))}
+
+
+def test_reserve_ignores_non_future_span_end_times():
+    book = CardBook({0: 140.0}, [], now=0.0)
+    zero = Job("z", "u", gpus=1, mem_gb=100.0, limit_h=0.0, submit_t=0.0)
+    book.add(zero, (0,), 0.0)
+    assert book.reserve(job("w", "v", gpus=1, mem=100.0)) is None
+
+
+def test_degenerate_gpu_memory_and_limit_requests_are_impossible():
+    queue = [
+        Job("zero_gpu", "a", gpus=0, mem_gb=10.0, limit_h=1.0, submit_t=0.0),
+        Job("neg_gpu", "a", gpus=-1, mem_gb=10.0, limit_h=1.0, submit_t=0.0),
+        Job("zero_mem", "a", gpus=1, mem_gb=0.0, limit_h=1.0, submit_t=0.0),
+        Job("neg_mem", "a", gpus=1, mem_gb=-5.0, limit_h=1.0, submit_t=0.0),
+        Job("nan_mem", "a", gpus=1, mem_gb=math.nan, limit_h=1.0, submit_t=0.0),
+        Job("neg_lim", "a", gpus=1, mem_gb=10.0, limit_h=-1.0, submit_t=0.0),
+        Job("inf_lim", "a", gpus=1, mem_gb=10.0, limit_h=math.inf, submit_t=0.0),
+    ]
+    p = plan(0, CARDS2, [], queue, {})
+    assert p.starts == []
+    assert p.reservations == []
+    assert p.waiting == {j.id: "impossible" for j in queue}
+
+
+def test_join_targeting_missing_or_undersized_card_is_impossible():
+    busy = [running("mine", "u", [0], ends_h=8, mem=10.0)]
+    queue = [
+        joining("too_big", "u", [0], 8, mem=80.0),
+        joining("missing_card", "u", [9], 8, mem=4.0),
+        Job("dup_cards", "u", gpus=2, mem_gb=4.0, limit_h=8.0, submit_t=0.0, join=(0, 0)),
+    ]
+    p = plan(0, {0: 40.0, 1: 140.0}, busy, queue, {}, free_gb={0: 30.0, 1: 140.0})
+    assert p.starts == []
+    assert p.reservations == []
+    assert p.waiting == {j.id: "impossible" for j in queue}
+
+
+def test_impossible_job_does_not_steal_idle_users_eight_hour_promotion():
+    queue = [
+        job("impossible", "u", gpus=5, submit_h=0),
+        job("valid_old", "u", gpus=1, submit_h=0.5),
+        job("fresh", "v", gpus=1, submit_h=9),
+    ]
+    p = plan(9 * HOUR, {0: 140.0}, [], queue, {"u": 100.0, "v": 0.0})
+    assert starts(p) == {"valid_old": (0,)}
+    assert p.waiting["impossible"] == "impossible"
+
+
+def test_join_job_does_not_steal_idle_users_eight_hour_promotion():
+    queue = [
+        joining("old_join", "u", [0], ends_h=12, mem=10.0, now_h=0),
+        job("valid_old", "u", gpus=1, submit_h=0.5),
+        job("fresh", "v", gpus=1, submit_h=9),
+    ]
+    p = plan(
+        9 * HOUR,
+        CARDS2,
+        [],
+        queue,
+        {"u": 100.0, "v": 0.0},
+        free_gb={0: 0.0, 1: 140.0},
+    )
+    assert starts(p) == {"valid_old": (1,)}
+    assert p.waiting["old_join"] == "room"

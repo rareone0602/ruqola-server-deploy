@@ -13,6 +13,11 @@ HALF_LIFE_H = GPUQ.half_life_hours
 HeldSpan = tuple[str, int, float, float]
 
 
+def _validate_half_life(half_life_h: float) -> None:
+    if math.isnan(half_life_h) or half_life_h <= 0:
+        raise ValueError("half_life_h must be positive")
+
+
 def held_intervals(
     history: Iterable[tuple[Running, float | None]],
     now: float,
@@ -51,6 +56,7 @@ def decayed_usage(
     half_life_h: float = HALF_LIFE_H,
 ) -> dict[str, float]:
     """Compute exponentially decayed card-hours per user at timestamp now."""
+    _validate_half_life(half_life_h)
     usage: dict[str, float] = defaultdict(float)
     for user, _, start, end in spans:
         duration_h = max(0.0, (end - start) / HOUR)
@@ -70,6 +76,7 @@ class UsageMeter:
         half_life_h: float = HALF_LIFE_H,
         usage: Mapping[str, float] | None = None,
     ) -> None:
+        _validate_half_life(half_life_h)
         self.half_life_h: float = half_life_h
         self.now: float = now
         self.usage: dict[str, float] = dict(usage or {})

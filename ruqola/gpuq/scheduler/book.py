@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 
 from ruqola.gpuq.scheduler.model import HOUR, Job, Reservation, Running
+
+
+def valid_request(job: Job) -> bool:
+    """Return whether a job's numeric fields are non-degenerate and finite."""
+    return (
+        job.gpus > 0
+        and math.isfinite(job.limit_h)
+        and job.limit_h >= 0
+        and (job.mem_gb is None or (math.isfinite(job.mem_gb) and job.mem_gb > 0))
+    )
 
 
 class CardBook:
@@ -39,6 +50,8 @@ class CardBook:
 
     def choose(self, job: Job, t: float) -> tuple[int, ...] | None:
         """Select cards for job at time t, packing onto the user's own cards first."""
+        if not valid_request(job):
+            return None
         end = t + job.limit_h * HOUR
         fits: list[tuple[bool, int]] = []
         for c, cap in self.cap.items():
@@ -46,7 +59,7 @@ class CardBook:
                 continue
             if job.join and c not in job.join:
                 continue
-            spans = [(u, gb) for s, e, u, gb in self.spans[c] if s < end and t < e]
+            spans = [(u, gb) for s, e, u, gb in self.spans[c] if (s < end or s == t) and t < e]
             if (spans and job.mem_gb is None) or any(u != job.user for u, _ in spans):
                 continue
             free = (
@@ -62,7 +75,8 @@ class CardBook:
 
     def reserve(self, job: Job) -> Reservation | None:
         """Reserve the earliest future completion time when job can start."""
-        for t in sorted({e for spans in self.spans.values() for _, e, *_ in spans}):
+        future = {e for spans in self.spans.values() for _, e, *_ in spans if e > self.now}
+        for t in sorted(future):
             if cards := self.choose(job, t):
                 self.add(job, cards, t)
                 return Reservation(job.id, t, cards)
